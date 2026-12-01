@@ -1,13 +1,13 @@
 +++
-title = "Language Zig"
+title = "Programmer en Zig"
 weight = 1
 [params]
   author = 'Dominic Doyon'
 +++
 
 > [!info] 
-> Description du projet et de l'equipe.
+> Une exploration du language de programmation Zig dans sa version 0.17.0, publier le 2 octobre 2026. Dominic a fait les notes de cours, et Alec la veille technologique, ensemble on a designer l'atelier.
 
-## La hiérarchie mémoire dans les microprocesseur généraliste.
+## Programmer en Zig.
 
-Par Thomas Piquet.
+Par Dominic Doyon et Alec Bergeron.
