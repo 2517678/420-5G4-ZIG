@@ -41,4 +41,5 @@ Vous aurez un serveur web de test disponible à l'adresse http://127.0.0.1:1313/
 ```bash
 docker build -t hugo-site .
 docker run --rm -it --name hugo-server -p 1313:1313 -v "$PWD:/src" -w /src hugo-site hugo server --bind 0.0.0.0 --baseURL http://localhost:1313/
+docker run --rm -it --name hugo-server -p 1313:1313 --mount "type=bind,source=$($PWD.Path),target=/src" -w /src hugo-site hugo server --bind 0.0.0.0 --baseURL http://localhost:1313/ --poll 700ms
 ```

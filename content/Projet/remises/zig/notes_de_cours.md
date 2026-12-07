@@ -30,7 +30,9 @@ Ce language est particulierement adapte aux programmes proches du materiel et se
 
 Pour le bien de ce cours, nous allons utiliser la version 0.17 qui est, en date du 2 octobre 2026, la derniere version publier.
 
-## Installation
+## Introduction a l'ecriture de programmes
+
+#### Installation
 
 Vue que Zig est en developpement constant, nous allons utiliser [ZVM (Zig Version Manager)](https://www.zvm.app/), qui va nous permettre d'installer notre version facilement et controller les futures versions quand elles sortirons.
 
