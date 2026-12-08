@@ -145,7 +145,36 @@ pub fn main() void {
 }
 ```
 
+Zig recommande d'utiliser le snake_case pour le nom des variables.
+
 #### Fonctions
+
+Tous language implemente des fonctions d'une facon ou d'une autre, et tous legerement different. Pour cette raison, nous croyons que la meilleur facon de presenter les fonctions est de l'est comparer au C++ :
+1. Les parametres ne peuvent pas etre changer. tu ne peut pas assigner les argument dans la fonction, il sont tous considerer comme `const`. Si tu souhaite modifier la valeurs d'un caller, tu doit le passer dans un pointeur (*i32). 
+2. Tu ne peut pas ignorer un argument d'une fonction. Si tu en a pas de besoin, tu doit la disgard manuellement.
+3. Aucun overloading et aucun parametre par default. un nom veux dire une fonction, ce que tu ecrit est ce qui se passe.
+4. Tu ne peut pas ignorer la valeur de retour. Cela est pour deux raison : premierement, ca evite des erreurs d'oublie, et deuxiemement, vue que les erreurs sont retourner, le language te force a gerer les erreurs, et non juste les ignorer.
+5. l'ordre de definition des fonctions n'ont pas d'importance dans le fichier. Dans C++, quelque chose doit etre definit avant d'etre utiliser, en Zig, tant que la definition existe dans le fichier, il va etre correct.
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    _ = retOne(true); // tu doit quand-meme faire quelque chose avec le return, meme si tu en a pas de besoin, dans cette example, disarder
+    const a = addOne(1);
+    std.debug.print("{d}\n", .{a});
+}
+
+fn retOne(useless: bool) u32 {
+    _ = useless; // disarder la variable que l'on utilise pas
+    return 1;
+}
+fn addOne(v: u32) u32 {
+    return v + 1;
+}
+```
+
+Zig recommande d'utiliser le camelCase pour le nom des fonctions.
 
 #### Structs
 
