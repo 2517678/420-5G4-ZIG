@@ -121,7 +121,7 @@ Generalement, la type de la variable va etre inferer par le compilateur selon la
 |entier non-signier|u8, u16, u32, u64, u128, usize|
 |nombre a virgule|f16, f32, f64, f80, f128|
 
-Ceux-ci sont les plus simple a comprendre pour le moment. Evidemant, tout ce qui est struct, enums, unions, pointers ou autres sont aussi des types valide. Mais zig offre aussi des entiers a taille specifiques, sous la syntaxe `iN` et `uN`. donc `i7` et `u200` sont tout a fait valide. Il y a des limites par contre, de 0 bit, jusqu'a 65535.
+Ceux-ci sont les plus simple a comprendre pour le moment. Evidemant, tout ce qui est struct, enums, unions, pointers ou autres sont aussi des types valide. Mais zig offre aussi des entiers a taille specifiques, sous la syntaxe `iN` et `uN`. donc `i7` et `u200` sont tout a fait valide. Il y a des limites par contre, de 0 bit, jusqu'a 65535. Par contre, la majoriter de ces types utilises un entier qui est un multiples de deux, et les bits non-utiliser sont considerer comme du padding.
 
 il existes aussi deux prefixe de types, dont `?` pour les optionnel, et `!` pour les erreur, donc `?u64` veux dire : un entier non-signier qui peut etre null au lieu d'une valeur. Et `!f64` veux dire : soit un essemble d'erreur (plus la dessus plus tard) ou un float the 64 bits. Faire attention a ne pas confondre `?` avec undefined, je vous invite a regarder le scripts en dessous pour plus de detail:
 
@@ -150,8 +150,8 @@ Zig recommande d'utiliser le snake_case pour le nom des variables.
 #### Fonctions
 
 Tous language implemente des fonctions d'une facon ou d'une autre, et tous legerement different. Pour cette raison, nous croyons que la meilleur facon de presenter les fonctions est de l'est comparer au C++ :
-1. Les parametres ne peuvent pas etre changer. tu ne peut pas assigner les argument dans la fonction, il sont tous considerer comme `const`. Si tu souhaite modifier la valeurs d'un caller, tu doit le passer dans un pointeur (*i32). 
-2. Tu ne peut pas ignorer un argument d'une fonction. Si tu en a pas de besoin, tu doit la disgard manuellement.
+1. Les parametres ne peuvent pas etre changer, ils sont tous considerer comme `const`. Si tu souhaite modifier la valeurs d'un caller, tu doit le passer dans un pointeur (*i32). 
+2. Tu ne peut pas ignorer un argument d'une fonction. Si tu en a pas de besoin, tu doit le disgarder manuellement.
 3. Aucun overloading et aucun parametre par default. un nom veux dire une fonction, ce que tu ecrit est ce qui se passe.
 4. Tu ne peut pas ignorer la valeur de retour. Cela est pour deux raison : premierement, ca evite des erreurs d'oublie, et deuxiemement, vue que les erreurs sont retourner, le language te force a gerer les erreurs, et non juste les ignorer.
 5. l'ordre de definition des fonctions n'ont pas d'importance dans le fichier. Dans C++, quelque chose doit etre definit avant d'etre utiliser, en Zig, tant que la definition existe dans le fichier, il va etre correct.
@@ -161,10 +161,14 @@ const std = @import("std");
 
 pub fn main() void {
     _ = retOne(true); // tu doit quand-meme faire quelque chose avec le return, meme si tu en a pas de besoin, dans cette example, disarder
-    const a = addOne(1);
+    var a = addOne(1);
+    incr(&a);
     std.debug.print("{d}\n", .{a});
 }
 
+fn incr(p: *u32) void {
+    p.* = p.* + 1; // plus sur les pointer un peu plus tard
+}
 fn retOne(useless: bool) u32 {
     _ = useless; // disarder la variable que l'on utilise pas
     return 1;
@@ -174,9 +178,75 @@ fn addOne(v: u32) u32 {
 }
 ```
 
-Zig recommande d'utiliser le camelCase pour le nom des fonctions.
+Zig recommande d'utiliser le camelCase pour le nom des fonctions. PascalCase si elle retoure un type, mais plus la dessus dans la section comptime.
 
 #### Structs
+
+Zig n'est pas un language orienter objet, et donc n'a pas de classe, au lieux, pour stocker plusieurs donnees, tu utilise des structures. il y a 3 types de structures: un `struct`, plusieurs champs, mais leurs ordres n'est pas guarentie par le compilateur et peut le changer; un `extern struct` utilise l'ordre de de `C`, pour communiquer avec du code pas ecrit en Zig; et un `packed struct`, ou on utilise chaque bit possible sans aucun padding ni alignement.
+
+Un champ est defini par un nom, suivi par une specification du types obligatoire, suivi par une valeur par default. A la fin d'un field, au lieu de mettre un `;`, tu doit mettre une virgule. Tu peut aussi mettre des variables dans ta structure: un `const` est partager mais non-modifiable; et un `var` est partager et modifiable, similaire au `static` dans C++.
+
+Il y a plusieurs options pour initializer une structures, 
+
+Definir une structure est Similaire au importation, tu l'assigne a une variable constante:
+```zig
+const std = @import("std");
+
+const Foo = struct {
+    const valeur : i256 = -1; // i256 pour demontrer que valeur ne vas pas etre dans la structure
+    a: bool = true,
+    b: u30,
+    c: bool,
+};
+const Bar = extern struct {
+    var valeur : i256 = 100;
+    a: bool,
+    b: u32, // u30 est invalide dans une structure externe, car C n'a pas d'equivalent
+    c: bool,
+};
+const Baz = packed struct {
+    a: bool,
+    b: u30,
+    c: bool,
+};
+
+pub fn main() void {
+    std.debug.print(
+        "Foo: size = {d}, align = {d}\n",
+        .{ @sizeOf(Foo), @alignOf(Foo) },
+    ); // Foo: size = 8, align = 4
+
+    std.debug.print(
+        "Bar: size = {d}, align = {d}\n",
+        .{ @sizeOf(Bar), @alignOf(Bar) },
+    ); // Bar: size = 12, align = 4
+
+    std.debug.print(
+        "Baz: size = {d}, align = {d}\n",
+        .{ @sizeOf(Baz), @alignOf(Baz) },
+    ); // Baz: size = 4, align = 4
+
+    std.debug.print("Foo.valeur = {d}\n", .{Foo.valeur});
+    
+    std.debug.print("Bar.valeur before = {d}\n", .{Bar.valeur});
+    Bar.valeur = 200;
+    std.debug.print("Bar.valeur after = {d}\n", .{Bar.valeur});
+
+    const foo = Foo{ .b = 10, .c = false };
+    std.debug.print(
+        "Foo instance: a = {}, b = {d}, c = {}\n",
+        .{ foo.a, foo.b, foo.c },
+    );
+
+    const bar : Bar = .{ .a = false, .b = 5, .c = true };
+    std.debug.print(
+        "Bar instance: a = {}, b = {d}, c = {}\n",
+        .{ bar.a, bar.b, bar.c },
+    );
+}
+```
+
+
 
 #### Tableaux et slices
 
