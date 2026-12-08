@@ -104,7 +104,7 @@ ce code affiche "Hello, World" dans le terminal, et bien qu'il semble simple, il
 - `const world = "World";` : le type de la variable constante (dans ce cas, `*const [5:0]u8` ou `[]const u8`) est deviner par le compilateur avec la valeur d'initialization. On aurais aussi put ecrire `const w : []const u8 = "a";` peut explicitement dire le type.
 - `std.debug.print` : formate un string, et l'affiche dans le terminal en tant qu'erreur (stderr).
 - `{s}` : dit au formateur que la variable a cette position devrait etre un string. `{d}` est pour les nombres, et `{}` pour les boolean.
-- `.{world}` : ceci est appeller un [tuple](https://zigtutorial.org/tuples/). La facon la plus simple de l'expliquer est une liste d'argument de differente valeur qui existe uniquement a compile time. Plus sur eux un peut plus tard.
+- `.{world}` : ceci est appeller un [tuple](https://zigtutorial.org/tuples/). La facon la plus simple de l'expliquer est une liste d'argument de differente types qui existe uniquement a compile time. Plus sur eux un peut plus tard.
 
 Cet example etait beaucoup d'un seul coups, donc allons-y plus doucement.
 
@@ -144,3 +144,18 @@ pub fn main() void {
     std.debug.print("{d} {d} {d} {} {d} {d}\n", .{ age, prix, petit, nom == null, compteur, plus_tard });
 }
 ```
+
+#### Fonctions
+
+#### Structs
+
+#### Tableaux et slices
+
+#### Memoire et lifecycle
+
+#### Erreurs
+
+
+## Comptime et interaction avec le C
+
+## Conclusion?
