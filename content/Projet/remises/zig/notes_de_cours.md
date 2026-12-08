@@ -24,15 +24,123 @@ Zig n'a pas de flux de controle cache : Pas de proprietes implicites, pas de sur
 
 #### Utilite et cas d'usage
 
-Zig n'a pas encore atteint la version 1.0, et sa bibliotheque standard change encore beaucoup. Cela la rend moin attraillante pour de grandes entreprises avec beaucoup d'argent en jeu, mais cela n'a pas empecher une grande communauter open-source a se developper autour.
+Zig n'a pas encore atteint la version 1.0, et sa bibliotheque standard change encore beaucoup. Cela la rend moins attraillante pour de grandes entreprises avec beaucoup d'argent en jeu, mais cela n'a pas empecher une grande communauter open-source a se developper autour.
 
 Ce language est particulierement adapte aux programmes proches du materiel et sensibles aux performances : outils de ligne de commande, serveurs a faible latence, bases de donnees, noyaux ou pilotes, systemes embarques, logiciels temps reel, plugins WebAssembly et bibliotheques exposees via l'ABI C.
 
 Pour le bien de ce cours, nous allons utiliser la version 0.17 qui est, en date du 2 octobre 2026, la derniere version publier.
 
-## Introduction a l'ecriture de programmes
+## Introduction et commandes
 
 #### Installation
 
 Vue que Zig est en developpement constant, nous allons utiliser [ZVM (Zig Version Manager)](https://www.zvm.app/), qui va nous permettre d'installer notre version facilement et controller les futures versions quand elles sortirons.
 
+L'installation de ZVM consiste d'une simple commande dependament de ton systeme opperatif:
+
+**Windows PowerShell:**
+```ps
+irm https://www.zvm.app/install.ps1 | iex
+```
+**Linux bash:**
+```bash
+curl https://www.zvm.app/install.sh | bash
+```
+
+Apres un redemarrage pour lier le chemain vers l'executable de ZVM, on peut maintenant l'utiliser. ZVM a plusieurs fonctions et outils, mais dans le cadre de ce cours, nous allons seulement utiliser `zvm use`. Pour en apprendre plus sur les options de ZVM, je vous recommande d'utiliser la commande `zvm --help` et de rechercher les differents guides sur leurs site, car ZVM n'offre pas de "cheat-sheet" des options.
+
+Un coups que nous avons ZVM d'installer, nous pouvons roulez ces deux commandes:
+```bash
+zvm install 0.17.0
+zvm use 0.17.0
+```
+
+Ces commendes sont plutot explicite, la premiere installe zig 0.17.0, avec le compilateur et toutes les fichiers de la librairie standard, tandis que la seconde commande dit d'activer la zig 0.17.0 dans le shell. Pour valider que tout fonctionne, la commande `zig version` doit afficher `0.17.0`.
+
+#### Aide-memoire des commandes
+
+Comparativement a C++, tout en zig passe par le meme executable. En effet, la commande `zig` agit comme compilateur, outil de build, formateur et gestionnaire de tests. Pour nous aider a nous reperer a travers tout cela, je vous propose cette "cheatsheet" qui comporte les commandes que l'on va avoir le plus de besoin; Pour avoir la liste complete, utilisez `zig --help` et `zig <commande> --help`.
+
+|Commande|Role|
+|:-|:-|
+|**Compiler et executer un fichier**||
+|`zig run main.zig`|Compile et execute immediatement|
+|`zig run main.zig -- arg1 arg2`|Idem, en passant des arguments au programme (apres `--`)|
+|`zig test main.zig`|Execute les blocs `test` du fichier|
+|**Compiler un projet**||
+|`zig build`|Compile le projet|
+|`zig build run`|Compile et execute (si `build.zig` definit un etape `run`)|
+|`zig build test`|Execute les tests du projet|
+|`zig build -Doptimize=ReleaseSafe`|Compile avec un mode d'optimisation precis|
+|`zig build -target x86_64-windows`|Compile pour une autre plateforme|
+|**Autres outils**||
+|`zig fmt fichier.zig`|Reformate le code selon le style officiel|
+|`zig std`|Ouvre la documentation de la bibliothèque standard dans le navigateur|
+|`zig targets`|Liste les plateformes de compilation disponibles|
+|`zig zen`|Affiche le « Zen de Zig »|
+
+Pour la continuation des notes de cours, nous recommandons vraiment de se familiarizer avec certaines de ces commandes, pour etre capable de tester le code demontrer.
+
+## Syntaxe et types de base
+
+#### Hello, World
+
+Zig a plusieurs particulariter dans sont language, et donc je pense que la meilleur facon de commencer est avec le classique :
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const world = "World";
+    std.debug.print("Hello, {s}\n", .{world});
+}
+```
+
+ce code affiche "Hello, World" dans le terminal, et bien qu'il semble simple, il cache beaucoup de complexiter, donc examinons le.
+
+- `@import(...)` : importe un module ou fichier a partir de son nom. Toute les fonctions implementer par le compilateur et non la librairie standard commence par le `@`.
+- `const std = @import("std");` : assosie la variable constante `std` a la librairie standard. Pour acceder a un composant dans la librairie, du doit donc faire `std.quelque_chose`.
+- `pub` : rend la fonction publique, permet d'etre vue a travers un importation, au lieu d'etre limiter au fichier actuel. Le compilateur en a besoin pour etre capable de trouver la fonction main.
+- `fn main() void` : definit une fonction avec le nom main, qui retoure un void (donc rien).
+- `const world = "World";` : le type de la variable constante (dans ce cas, `*const [5:0]u8` ou `[]const u8`) est deviner par le compilateur avec la valeur d'initialization. On aurais aussi put ecrire `const w : []const u8 = "a";` peut explicitement dire le type.
+- `std.debug.print` : formate un string, et l'affiche dans le terminal en tant qu'erreur (stderr).
+- `{s}` : dit au formateur que la variable a cette position devrait etre un string. `{d}` est pour les nombres, et `{}` pour les boolean.
+- `.{world}` : ceci est appeller un [tuple](https://zigtutorial.org/tuples/). La facon la plus simple de l'expliquer est une liste d'argument de differente valeur qui existe uniquement a compile time. Plus sur eux un peut plus tard.
+
+Cet example etait beaucoup d'un seul coups, donc allons-y plus doucement.
+
+#### Variables
+
+En Zig, une variable peut être soit de type `const`, soit de type `var`. Contrairement au C, où il est possible de supprimer le caractère constant d’une variable à l’aide d’astuces liées aux pointeurs, le compilateur Zig empêche ce genre d’astuces, car les constantes en Zig peuvent être éliminées lors de l’optimisation; de plus, même si l’on utilise une astuce pour pouvoir les modifier, cela entraîne un comportement indéfini. Aussi, Zig prefere par convention les `const`, donc si tu a un `var` que tu ne modifie pas, le compilateur vas le rejeter.
+
+Generalement, la type de la variable va etre inferer par le compilateur selon la valeur que tu lui assigne, mais tu peut le specifier toi-meme, en ecrivant `: <type>` apres le nom de la variable. Parlant de types, Zig en compore plusieurs, et on vas les explorer au fur et a messure que l'on avance. Pour le moment, je vais presenter les classiques :
+
+|Categorie|Types|
+|:-|:-|
+|Boolean|bool|
+|entier signier|i8, i16, i32, i64, i128, isize|
+|entier non-signier|u8, u16, u32, u64, u128, usize|
+|nombre a virgule|f16, f32, f64, f80, f128|
+
+Ceux-ci sont les plus simple a comprendre pour le moment. Evidemant, tout ce qui est struct, enums, unions, pointers ou autres sont aussi des types valide. Mais zig offre aussi des entiers a taille specifiques, sous la syntaxe `iN` et `uN`. donc `i7` et `u200` sont tout a fait valide. Il y a des limites par contre, de 0 bit, jusqu'a 65535.
+
+il existes aussi deux prefixe de types, dont `?` pour les optionnel, et `!` pour les erreur, donc `?u64` veux dire : un entier non-signier qui peut etre null au lieu d'une valeur. Et `!f64` veux dire : soit un essemble d'erreur (plus la dessus plus tard) ou un float the 64 bits. Faire attention a ne pas confondre `?` avec undefined, je vous invite a regarder le scripts en dessous pour plus de detail:
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    const age = 25; // type inféré par le compilateur
+    const prix: f64 = 19.99; // type explicite
+    const petit: u7 = 100; // entier de 7 bits (0 à 127)
+    // le prochain est un slice, plus la dessus dans la section sur la memoire
+    const nom: ?[]const u8 = null; // optionnel : une valeur ou null
+
+    var compteur: u32 = 0; // var : peut être modifiée
+    compteur += 1;
+
+    var plus_tard: i32 = undefined; // pas encore initialisée
+    plus_tard = 42;
+
+    std.debug.print("{d} {d} {d} {} {d} {d}\n", .{ age, prix, petit, nom == null, compteur, plus_tard });
+}
+```
