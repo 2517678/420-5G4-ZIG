@@ -72,7 +72,7 @@ Comparativement a C++, tout en zig passe par le meme executable. En effet, la co
 |`zig build run`|Compile et execute (si `build.zig` definit un etape `run`)|
 |`zig build test`|Execute les tests du projet|
 |`zig build -Doptimize=ReleaseSafe`|Compile avec un mode d'optimisation precis|
-|`zig build -target x86_64-windows`|Compile pour une autre plateforme|
+|`zig build -Dtarget=x86_64-windows`|Compile pour une autre plateforme|
 |**Autres outils**||
 |`zig fmt fichier.zig`|Reformate le code selon le style officiel|
 |`zig std`|Ouvre la documentation de la bibliothèque standard dans le navigateur|
@@ -121,9 +121,11 @@ Generalement, la type de la variable va etre inferer par le compilateur selon la
 |entier non-signier|u8, u16, u32, u64, u128, usize|
 |nombre a virgule|f16, f32, f64, f80, f128|
 
-Ceux-ci sont les plus simple a comprendre pour le moment. Evidemant, tout ce qui est struct, enums, unions, pointers ou autres sont aussi des types valide. Mais zig offre aussi des entiers a taille specifiques, sous la syntaxe `iN` et `uN`. donc `i7` et `u200` sont tout a fait valide. Il y a des limites par contre, de 0 bit, jusqu'a 65535. Par contre, la majoriter de ces types utilises un entier qui est un multiples de deux, et les bits non-utiliser sont considerer comme du padding.
+Mais zig offre aussi des entiers a taille specifiques, sous la syntaxe `iN` et `uN`. donc `i7` et `u200` sont tout a fait valide. Il y a des limites par contre, de 0 bit, jusqu'a 65535. Par contre, la majoriter de ces types sont arrondi a l'octet, et les bits non-utiliser sont considerer comme du padding.
 
-il existes aussi deux prefixe de types, dont `?` pour les optionnel, et `!` pour les erreur, donc `?u64` veux dire : un entier non-signier qui peut etre null au lieu d'une valeur. Et `!f64` veux dire : soit un essemble d'erreur (plus la dessus plus tard) ou un float the 64 bits. Faire attention a ne pas confondre `?` avec undefined, je vous invite a regarder le scripts en dessous pour plus de detail:
+Ceux-ci sont les plus simple a comprendre pour le moment. Evidemant, tout ce qui est struct, enums, unions, pointers ou autres sont aussi des types valides, mais ils serons explorer plus tard.
+
+il y a aussi deux prefixe de types, dont `?` pour les optionnel, et `!` pour les erreur, donc `?u64` veux dire : un entier non-signier qui peut etre null au lieu d'une valeur. Et `!f64` veux dire : soit un essemble d'erreur (plus la dessus plus tard) ou un float the 64 bits. Faire attention a ne pas confondre `?` avec undefined, je vous invite a regarder le scripts en dessous pour plus de detail:
 
 ```zig
 const std = @import("std");
@@ -146,6 +148,28 @@ pub fn main() void {
 ```
 
 Zig recommande d'utiliser le snake_case pour le nom des variables.
+
+#### Opperateurs
+
+Bien que zig n'offre pas de surcharge d'operateurs, par contre les types de base dans Zig viennent avec un riche ecosysteme d'opperateur par default:
+
+|Operateurs|Description|Types concerner|
+|:-|:-|:-|
+|+, - (a-b), - (-a), *|Opérateurs arithmétiques, avec détection du dépassement (voir ci-dessous)|Types numerique|
+|/, %|Opperateur division|entier non-signer et float uniquement|
+|+%, -%, *%|Opperateur "wrapping", atteindre le max retourne au debut|Type numerique|
+|+\|, -\|, *\||Opperateur "saturing", atteindre le max bloque au max|Type numerique|
+|==, !=, >, <, >=, <=|Opperateur de comparaison|Types numerique, boolean ou applicable|
+|and, or, ! (!a)|Opperateur logique|boolean|
+|&, \|, ^, ~ (~a), <<, >>|Opperateur "bitwise"|entier uniquement|
+
+Zig est plutot strict sur ce qui se passe quand le resultat d'une opperation depasse ce que le type peut contenir; Si le compilateur peut le voir à la compilation, c'est une erreur de compilation. Sinon, tout dépend du mode d'optimisation (le -Doptimize de l'aide-mémoire). En Debug et ReleaseSafe, le dépassement est détecté à l'exécution et le programme plante. En ReleaseFast et ReleaseSmall, le compilateur suppose qu'il n'arrive jamais, et le résultat est un comportement indéfini. C'est pour cette raison que +% et +| existent: ils te permettent de choisir toi-même ce qui arrive (retour au début ou blocage au maximum), peu importe le mode de compilation. Pour plus de détails, voir [ce lien](https://zigtutorial.org/integer-overflow/).
+
+Ont peut aussi voir qu'on ne peut pas vraiment diviser un entier signer avec les opperateurs. Pour ce faire, on doit utiliser l'une des plusieurs functions implementer par le compilateur, d'ont : `@divTrunc`, `@divFloor`, `@rem` et `@mod`.
+
+Une bonne partie de ces opperateurs peuvent etre fait "sur-place", avec le signe `=` a la fin, comme `+=` ou `-%=`.
+
+D'autre opperateur existe, mais ceux-ci sont les plus important pour commencer.
 
 #### Fonctions
 
@@ -180,15 +204,16 @@ fn addOne(v: u32) u32 {
 
 Zig recommande d'utiliser le camelCase pour le nom des fonctions. PascalCase si elle retoure un type, mais plus la dessus dans la section comptime.
 
-#### Structs
+#### Structures
 
-Zig n'est pas un language orienter objet, et donc n'a pas de classe, au lieux, pour stocker plusieurs donnees, tu utilise des structures. il y a 3 types de structures: un `struct`, plusieurs champs, mais leurs ordres n'est pas guarentie par le compilateur et peut le changer; un `extern struct` utilise l'ordre de de `C`, pour communiquer avec du code pas ecrit en Zig; et un `packed struct`, ou on utilise chaque bit possible sans aucun padding ni alignement.
+Zig n'a pas de classe ni d'heritage, au lieux, pour stocker plusieurs donnees, tu utilise des structures. il y a 3 types de structures: un `struct`, plusieurs champs, mais leurs ordres n'est pas guarentie par le compilateur et peut le changer; un `extern struct` utilise l'ordre de de `C`, pour communiquer avec du code pas ecrit en Zig; et un `packed struct`, ou on utilise chaque bit possible sans aucun padding ni alignement entre les champs, le compilateur utilise l'entier avec la some des bits des champs et utilise des opperateurs "bitwise" pour extraire les valeurs.
 
-Un champ est defini par un nom, suivi par une specification du types obligatoire, suivi par une valeur par default. A la fin d'un field, au lieu de mettre un `;`, tu doit mettre une virgule. Tu peut aussi mettre des variables dans ta structure: un `const` est partager mais non-modifiable; et un `var` est partager et modifiable, similaire au `static` dans C++.
+Un champ est defini par un nom, suivi par une specification du types obligatoire, suivi par une valeur par default si desirer. A la fin d'un field, au lieu de mettre un `;`, tu doit mettre une virgule. Tu peut aussi mettre des variables dans ta structure: un `const` est partager mais non-modifiable; et un `var` est partager et modifiable, similaire au `static` dans C++. Pour expliquer simplement, les champs font partie de la structure, tandis que les variables et constantes font partie du namespace de la structure. 
 
-Il y a plusieurs options pour initializer une structures, 
+Nommer une structure est similaire au importation, tu doit initializer une variable constante avec la structure.
 
-Definir une structure est Similaire au importation, tu l'assigne a une variable constante:
+Il y a plusieurs options pour initializer une structures, vous pouvez regarder le code si-dessous pour 2 examples (toutes les resultats mis en commentaire on ete calculer sur un ordinateur 64bits, selon ton architecture, ils peuvents changer):
+
 ```zig
 const std = @import("std");
 
@@ -246,7 +271,47 @@ pub fn main() void {
 }
 ```
 
+Tu peux mettre des fonctions dans une structure, mais ce sont des fonctions ordinaires qui vivent dans le namespace de la structure; Il n'y a ni syntaxe spéciale pour les méthodes, ni mot-clé this. Par contre, quand le premier paramètre d'une fonction est du type de la structure (ou un pointeur vers celui-ci), Zig permet de l'appeler avec un point: `compteur.incrementer()` au lieu de `Compteur.incrementer(&compteur)`. C'est aussi pourquoi `self` n'est pas un mot-clé, c'est seulement le nom habituel que l'ont donne au premier paramètre. Pour modifier l'instance, ce paramètre doit être un pointeur (*Compteur), et la variable sur laquelle tu appelles la fonction doit être un var. Le code suivant montre les deux écritures:
 
+```zig
+const std = @import("std");
+
+const Compteur = struct {
+    valeur: u32,
+
+    fn incrementer(self: *Compteur) void { self.valeur += 1; }
+
+    fn afficher(self: *const Compteur) void {
+        std.debug.print("Valeur : {d}\n", .{self.valeur});
+    }
+};
+
+pub fn main() void {
+    var compteur = Compteur{ .valeur = 10 };
+    const compteurConst = Compteur{ .valeur = 20 };
+
+    std.debug.print("Valeur initiale : {d}\n", .{compteur.valeur});
+
+    // Appel explicite de la fonction avec le pointeur
+    Compteur.incrementer(&compteur);
+    std.debug.print("Après le premier appel : {d}\n", .{compteur.valeur});
+
+    // Appel à travers l'instance
+    compteur.incrementer();
+    std.debug.print("Après le deuxième appel : {d}\n", .{compteur.valeur});
+
+    // Une fonction qui accepte un pointeur constant
+    Compteur.afficher(&compteurConst);
+
+    // Appel à travers une instance constante
+    compteurConst.afficher();
+
+    // ERREUR : impossible de modifier une instance constante
+    // compteurConst.incrementer();
+}
+```
+
+Zig recommande d'utiliser le PascalCase pour le nom des structures et autres types.
 
 #### Tableaux et slices
 
