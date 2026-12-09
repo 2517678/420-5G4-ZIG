@@ -379,21 +379,21 @@ Tu peut utiliser `for(slice) |elem|` pour passer a travers les elements d'un tab
 
 La, on va commencer a vraiment utiliser la librairie standard de Zig, et bien que l'on va en voir un bout important, je vous conseille d'explorer `zig std` pour vous familiarizer avec Zig et voir tout ce qui offre.
 
-Zig, contrairement a d'autre language qui effectue de la gestion de memoire automatiquement, laisse toute cette responsabilite au programmeur. Cela ne veux pas dire que le language ne t'aide aucunement, bien au contraire, Zig a fait des efforts considerable pour rentre la gestion de memoire facile et intuitive. Par example, au lieu d'avoir un allocateur global avec `new` ou `malloc`, quand une fonction en zig a besoin d'allouer de la memoire, on passe generalement un allocateur en argument. Cette convention a pour but que le programmeur sache quel fonction alloque vraiment de la memoire, et qui est responsable de liberer cette memoire a la fin.
+Zig, contrairement a d'autre language qui effectue de la gestion de memoire automatiquement, laisse toute cette responsabilite au programmeur. Cela ne veux pas dire que le language ne t'aide aucunement, bien au contraire, Zig a fait des efforts considerable pour rentre la gestion de memoire facile et intuitive. Par example, au lieu d'avoir un allocateur global avec `new` ou `malloc`, quand une fonction en zig a besoin d'allouer de la memoire, on passe generalement un allocateur en argument. Cette convention a pour but que le programmeur sache quel fonction alloque vraiment de la memoire, et de rendre explicite qui est responsable de liberer cette memoire a la fin.
 
 Un allocateur est une structure equiper de pointeur vers des fonctions qui permet de allouer et de liberer de la memoire. Zig en propose plusieurs dans sa bibliotheque standard, mais ont peut ausssi faire nos propres allocateur. Le choix de l'allocateur depend de nos besoins : certains sont concus pour le debogage tandis que d'autre pour la performances; il y a en a meme certains qui permettent de limiter les allocations a une zone de memoire predefinie.
 
 voici une liste d'allocateur que Zig offre par default:
 |Allocateur|Specialiter|
 |:-|:-|
-|std.heap.page_allocator|Demande une page de memoire directement a l'os. Thread-Safe|
-|std.heap.smp_allocator|Allocateur designer pour ReleaseFast. Thread-Safe|
-|std.heap.c_allocator|wrapper dessus l'allocateur de la bibliotheque standard de C (necessite de lier libc)|
-|std.heap.wasm_allocator|Petit allocator rapide, designer pour le WebAssembly|
-|std.heap.FixedBufferAllocator|Allocateur sur une region de memoire que tu lui donne seulement|
-|std.testing.allocator|Utiliser durant les tests pour verifier si toutes la memoire a ete correctement librer|
+|`std.heap.page_allocator`|Demande une page de memoire directement a l'os. Thread-Safe|
+|`std.heap.smp_allocator`|Allocateur designer pour ReleaseFast. Thread-Safe|
+|`std.heap.c_allocator`|wrapper dessus l'allocateur de la bibliotheque standard de C (necessite de lier libc)|
+|`std.heap.wasm_allocator`|Petit allocator rapide, designer pour le WebAssembly|
+|`std.heap.FixedBufferAllocator`|Allocateur sur une region de memoire que tu lui donne seulement|
+|`std.testing.allocator`|Utiliser durant les tests pour verifier si toutes la memoire a ete correctement librer|
 
-Tu a aussi des wrapper comme std.heap.SafeAllocator qui te permet de choisir un allocateur de ton choix et de lui rajouter de la securiter, dont un rapport complet de toutes les leaks de memoires detectable entre-autre.
+Tu a aussi des wrapper comme `std.heap.SafeAllocator` qui te permet de choisir un allocateur de ton choix et de lui rajouter de la securiter, dont un rapport complet de toutes les leaks de memoires detectable entre-autre.
 
 Zig offre aussi les mots cles `errdefer` et `defer`. `errdefer` execute le code situer juste apres lui avant de quitter son contexte si il retourne avec un erreur, tandis que `defer` l'execute avant de quitter son contexte, que ce soit avec un erreur ou normalement. Ces deux sont vraimant pratique, par example ils permettrent de librer un allocation de memoire si une autre partie d'une fonction a echouer sans devoir faire de complexes state-machines, reduisant ainsi le risque de faire des fuites de memoires.
 
