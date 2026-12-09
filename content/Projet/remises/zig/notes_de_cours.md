@@ -371,15 +371,83 @@ Creer un slice est assez simple, tu prend un tableau ou pointeur et tu dit : `va
 
 Similairement au opperateur mathematique, la securiter d'un Slice depend de l'optimisation choisi a la compilation. Dans une compilation en mode secure (Debug et ReleaseSafe), tout acces a un slice est bound-checked, donc un index qui est hors du split est detecter et le programme plante, autrement, c'est un comportement indéfini.
 
-Dans la section Hello, World, on avait vue une variable string. Comparativement au C++, ou l'on a `std::string`, ou C qui a `const char *`, Zig n'a pas de conceptualization pour les charactere. Le texte en Zig est donc un tableau ou un slice. En general, les `string litteral`, donc le texte ecrit dans le code et connus a la compilation, son stocker comme des `*const [N:0]u8` et est utiliser en tant que `[]const u8`. le `:0` veux simplement dire qu'il y a un element de plus que N, qui est un null-terminator (`\0`).
+Dans la section Hello, World, on avait vue une variable string, il est temps de l'expliquer; Comparativement au C++, ou l'on a `std::string`, ou C qui a `const char *`, Zig n'a pas de conceptualization pour les charactere. Le texte en Zig est donc un tableau ou un slice. En general, les `string litteral`, donc le texte ecrit dans le code et connus a la compilation, son stocker comme des `*const [N:0]u8` et est utiliser en tant que `[]const u8`. le `:0` veux simplement dire qu'il y a un element de plus que N, qui est un null-terminator (`\0`).
 
 Tu peut utiliser `for(slice) |elem|` pour passer a travers les elements d'un tableau ou d'une slice.
 
 #### Memoire et lifecycle
 
-#### Erreurs
+La, on va commencer a vraiment utiliser la librairie standard de Zig, et bien que l'on va en voir un bout important, je vous conseille d'explorer `zig std` pour vous familiarizer avec Zig et voir tout ce qui offre.
 
+Zig, contrairement a d'autre language qui effectue de la gestion de memoire automatiquement, laisse toute cette responsabilite au programmeur. Cela ne veux pas dire que le language ne t'aide aucunement, bien au contraire, Zig a fait des efforts considerable pour rentre la gestion de memoire facile et intuitive. Par example, au lieu d'avoir un allocateur global avec `new` ou `malloc`, quand une fonction en zig a besoin d'allouer de la memoire, on passe generalement un allocateur en argument. Cette convention a pour but que le programmeur sache quel fonction alloque vraiment de la memoire, et qui est responsable de liberer cette memoire a la fin.
+
+Un allocateur est une structure equiper de pointeur vers des fonctions qui permet de allouer et de liberer de la memoire. Zig en propose plusieurs dans sa bibliotheque standard, mais ont peut ausssi faire nos propres allocateur. Le choix de l'allocateur depend de nos besoins : certains sont concus pour le debogage tandis que d'autre pour la performances; il y a en a meme certains qui permettent de limiter les allocations a une zone de memoire predefinie.
+
+voici une liste d'allocateur que Zig offre par default:
+|Allocateur|Specialiter|
+|:-|:-|
+|std.heap.page_allocator|Demande une page de memoire directement a l'os. Thread-Safe|
+|std.heap.smp_allocator|Allocateur designer pour ReleaseFast. Thread-Safe|
+|std.heap.c_allocator|wrapper dessus l'allocateur de la bibliotheque standard de C (necessite de lier libc)|
+|std.heap.wasm_allocator|Petit allocator rapide, designer pour le WebAssembly|
+|std.heap.FixedBufferAllocator|Allocateur sur une region de memoire que tu lui donne seulement|
+|std.testing.allocator|Utiliser durant les tests pour verifier si toutes la memoire a ete correctement librer|
+
+Tu a aussi des wrapper comme std.heap.SafeAllocator qui te permet de choisir un allocateur de ton choix et de lui rajouter de la securiter, dont un rapport complet de toutes les leaks de memoires detectable entre-autre.
+
+Zig offre aussi les mots cles `errdefer` et `defer`. `errdefer` execute le code situer juste apres lui avant de quitter son contexte si il retourne avec un erreur, tandis que `defer` l'execute avant de quitter son contexte, que ce soit avec un erreur ou normalement. Ces deux sont vraimant pratique, par example ils permettrent de librer un allocation de memoire si une autre partie d'une fonction a echouer sans devoir faire de complexes state-machines, reduisant ainsi le risque de faire des fuites de memoires.
+
+```zig
+const std = @import("std");
+
+fn creerTableau(allocator: std.mem.Allocator) ![]u32 {
+    // Allocate memory for 5 elements.
+    const tableau = try allocator.alloc(u32, 5);
+    errdefer allocator.free(tableau);
+
+    // Initialize the elements.
+    @memset(tableau, 0);
+
+    // Other operations could fail here.
+
+    return tableau;
+}
+
+pub fn main() !void {
+    // Reserve 1024 bytes on the stack.
+    var buffer: [1024]u8 = undefined;
+
+    // Create an allocator using our buffer.
+    var fixed_allocator = std.heap.FixedBufferAllocator.init(&buffer);
+    const allocator = fixed_allocator.allocator();
+
+    // Allocate our array.
+    const tableau = try creerTableau(allocator);
+    defer allocator.free(tableau);
+
+    // Modify and display the array.
+    tableau[0] = 10;
+    tableau[1] = 20;
+    tableau[2] = 30;
+
+    std.debug.print("Tableau: {any}\n", .{tableau});
+}
+```
+
+#### Erreurs
 
 ## Comptime et interaction avec le C
 
 ## Conclusion?
+
+**Bibliographie**
+- https://izrino.github.io/zig-docs/en/0.17.0/
+- https://ziglang.org/documentation/0.17.0/
+- https://ziglang.org/learn/overview/
+- https://assets.theregister.com/2026/05/28/202616/
+- https://en.wikipedia.org/wiki/Zig_(programming_language)
+
+**YouTube a voir**
+- https://www.youtube.com/watch?v=kxT8-C1vmd4
+- https://www.youtube.com/watch?v=dYGSPyp41vY
+- https://www.youtube.com/watch?v=pnnx1bkFXng
