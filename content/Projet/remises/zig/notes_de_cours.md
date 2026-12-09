@@ -161,7 +161,7 @@ Bien que zig n'offre pas de surcharge d'operateurs, par contre les types de base
 |+\|, -\|, *\||Opperateur "saturing", atteindre le max bloque au max|Type numerique|
 |==, !=, >, <, >=, <=|Opperateur de comparaison|Types numerique, boolean ou applicable|
 |and, or, ! (!a)|Opperateur logique|boolean|
-|&, \|, ^, ~ (~a), <<, >>|Opperateur "bitwise"|entier uniquement|
+|&, \|, ^, ~ (~a), \<\<, \>\>|Opperateur "bitwise"|entier uniquement|
 
 Zig est plutot strict sur ce qui se passe quand le resultat d'une opperation depasse ce que le type peut contenir; Si le compilateur peut le voir à la compilation, c'est une erreur de compilation. Sinon, tout dépend du mode d'optimisation (le -Doptimize de l'aide-mémoire). En Debug et ReleaseSafe, le dépassement est détecté à l'exécution et le programme plante. En ReleaseFast et ReleaseSmall, le compilateur suppose qu'il n'arrive jamais, et le résultat est un comportement indéfini. C'est pour cette raison que +% et +| existent: ils te permettent de choisir toi-même ce qui arrive (retour au début ou blocage au maximum), peu importe le mode de compilation. Pour plus de détails, voir [ce lien](https://zigtutorial.org/integer-overflow/).
 
@@ -313,7 +313,67 @@ pub fn main() void {
 
 Zig recommande d'utiliser le PascalCase pour le nom des structures et autres types.
 
-#### Tableaux et slices
+#### Flux de controle
+
+La syntax des flux de controle de base (if, while, for, switch) ressemblent a celles de C++, donc je vais me concentrer sur ce qui est different :
+1. `if`, `while` et `switch` sont des expressions, elle retournent donc une value. `const partie = if(n %2 == 0) "pair" else "impair";` est donc valide.
+2. Un `switch` doit etre exhaustif, et chaque valeur possible doit etre couverte, sinon il faut une branche else. Il n'y a pas de passage implicite a la branche suivante, donc on a pas besoin de `break`. Les plages de valeurs utilise `...` et incluent la fin. `1...3` veut dire 1, 2 et 3.
+3. Pas de `for(;;)` ni de `do while`. le `for` parcourt une sequence, et le `while` peut recevoir une expression de continuation, qui s'execute a chaque tour : `while(i < 10) : (i+=1)`. `break` et `continue` existe encore.
+4. les captures `|x|`. le `for` donne la valeur courante entre barres verticale : `for(0..5) |i|` repete avec i de 0 a 4 (Les plages de valeurs utilise `..` et exlut la fin contrairement au switch). Cette capture est aussi utiliser pour les optionnel comme `?u32` : `if(opt) |v|` execute le bloc uniquement si opt n'est pas null, et v contient alors la valeur. Comme pour les arguments d'une fonction, Zig refuse une capture inutilisee. Si tu n'en a pas besoin, ecris `|_|`.
+
+```zig
+const std = @import("std");
+
+pub fn main() void {
+    // for sur une plage, avec un switch comme expression
+    for (0..5) |i| {
+        const taille = switch (i) {
+            0 => "zéro",
+            1...3 => "petit",
+            else => "grand", // obligatoire : switch exhaustif
+        };
+        std.debug.print("{d} : {s}\n", .{ i, taille });
+    }
+
+    // while avec expression de continuation
+    var n: u32 = 1;
+    while (n < 100) : (n *= 2) {}
+
+    // capture sur un optionnel
+    const opt: ?u32 = if (n > 50) n else null;
+    if (opt) |v| {
+        std.debug.print("n = {d}\n", .{v});
+    } else {
+        std.debug.print("n est trop petit\n", .{});
+    }
+}
+```
+
+#### Pointeurs, tableaux et slices
+
+On les as utiliser tout au long des notes de cours sans jamais les expliquer, donc je pence qu'il est bon-temps que l'on vous presente les pointeurs dans Zig. La syntaxe pour un pointeur est plutot simple, `*T` pour son type, on creer une reference avec `&x`, et on le dereference avec `p.*`. Bien que la syntaxe elle-meme est simple, Zig ajoute une coupe de regles que Zig impose que est plutot different de C ou C++. Par example, un pointeur ne peut pas etre null a pars si tu le dit explicitement avec `?*T` et tu ne peut pas faire d'arithemtique sur un pointer. 
+
+Un pointeur qui est `*const T` est considerer comme lecture-seul, tandis que `*T` est lecture-ecriture. c'est cette regle qui nous permet de faire une fonction qui marche aussi sur des variables constante.
+
+Aussi, bien que l'on doit utiliser `p.*` pour dereferencer, Zig nous permet de simplement faire `p.valeur`, sans fleche (`->`) comme en C++.
+
+---
+
+Un tableau est tres similaire au C++, la syntaxe du type est `[N]T`, ou N est connus a compilation. `[3]u8` et `[4]u8` sont donc considerer comme des types different. Pour l'initializer, tu peut aussi ecrire `[_]u8{1,2,3}` pour laisser le compilateur compter le nombre d'element. Un tableau est considerer comme une seul valeur, donc la passer copie chaques elements, Donc un tableau en Zig ne devient jamais un pointeur silencieusement comme cela peut arriver dans C++, si tu en veux un pointeur vers un tableau, tu doit ecrire `*[N]T` explicitement. Un tableau a un champ `len` qui te permet d'avoir sa taille, cette derniere est une constante et ne peut pas changer.
+
+Tu a aussi `[*]T`, mais c'est plus un pointeur vers plusieurs element ou on ne connais pas la taille total qu'un tableau, car oui, comparativement au C, Zig fait la distinction entre un pointeur vers un element et un pointeur vers plusieurs element, et le Slice rent cette distinction tres visible.
+
+---
+
+Un slice `[]T` est un pointeur plus une longeur, donc on sais ou il fini. Cela est le point central, car C est connus pour avoir eux plusieurs problemes avec ces champs de textes, car il sont null-terminated, si un client ne met pas un `\0` a la fin de son texte, cela pouvais creer des problemes tres grave. Zig contourne ce probleme, en envoyant a la fois le pointeur ET la taille, donc le programme peut savoir d'arreter de lire la liste de charactere avant d'atteindre le `\0`. Un fait important est que le slice n'est pas le proprietaire de la memoire, seulement une vue a l'interieur. Si le vrai proprietaire de la memoire decide de la liberer, la slice deviens invalide.
+
+Creer un slice est assez simple, tu prend un tableau ou pointeur et tu dit : `var s = ptr[start..len]`, ou si tu souhaite qui se rendre a la fin : `var s = ptr[start..]`.
+
+Similairement au opperateur mathematique, la securiter d'un Slice depend de l'optimisation choisi a la compilation. Dans une compilation en mode secure (Debug et ReleaseSafe), tout acces a un slice est bound-checked, donc un index qui est hors du split est detecter et le programme plante, autrement, c'est un comportement indéfini.
+
+Dans la section Hello, World, on avait vue une variable string. Comparativement au C++, ou l'on a `std::string`, ou C qui a `const char *`, Zig n'a pas de conceptualization pour les charactere. Le texte en Zig est donc un tableau ou un slice. En general, les `string litteral`, donc le texte ecrit dans le code et connus a la compilation, son stocker comme des `*const [N:0]u8` et est utiliser en tant que `[]const u8`. le `:0` veux simplement dire qu'il y a un element de plus que N, qui est un null-terminator (`\0`).
+
+Tu peut utiliser `for(slice) |elem|` pour passer a travers les elements d'un tableau ou d'une slice.
 
 #### Memoire et lifecycle
 
