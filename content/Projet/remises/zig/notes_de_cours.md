@@ -436,9 +436,171 @@ pub fn main() !void {
 
 #### Erreurs
 
-## Comptime et interaction avec le C
+Les erreurs en Zig ne sont pas des exceptions comme en C++, mais en fait des valeurs retourner par la fonctions. C++, n'importe quel fonction peut lever une erreur, et rien dans sa signature de l'indique, tandis que dans zig, tu le vois dans le type de retour, avec le signe `!`, ce qui contribue a la bonne gestion d'erreur car tu ne peut pas les oublier par accident.
 
-## Conclusion?
+Il y a plusieurs pieces importantes a ce systeme par contre. `const MathErreur = error{ DivisionParZero }` cree un groupe d'erreur avec l'erreur `DivisionParZero` dedans. Tu peut preciser les possible erreurs retourner par une fonction, avec `fn doSomething() MathError!u32` et `fn doSomething() error{DivisionParZero}!u32` ou tu peut laisser le compilateur generer le groupe lui-meme sans le presizer toi-meme `fn doSomething() !u32`.
+
+Dans une fonction, tu peut retourner une erreur en utilisant `return error.DivisionParZero` ou `return MathError.DivisionParZero`, les deux compiles.
+
+Pour gerer une fonction qui retourne un erreur, tu a plusieurs choix:
+- Utiliser `try doSomething()` retourne l'erreur directement (propagation de l'erruer).
+- Utiliser `doSomething() catch 0;` pour mettre une valeur par default. Les optionnaux comme `?u32` on `orelse` comme equivalent.
+- Plusieurs valeurs dependament de l'erreur `doSomething() catch |e| switch(e) { error.DivisionParZero => 99, }`.
+- Utiliser un if pour gerer manuellement les deux situation `if(doSomething()) |v| {...} else |e| { std.debug.print("{s}", .{@errorName(e);}) }`.
+
+En mode Debug, si une erreur se fait retourner dans le main, le programme vas afficher le chemain de `return` que l'erreur a passer avant d'arrive au main, permettant de debugger le code plus facilement. pour que cela marche evidement, il faut que la fonction main retourne un erreur, sous la forme d'un `!void`.
+
+Ce systeme est bien efficace, mais il a une limitation majeur comparativement a d'autre language comme rust avec ces `Result`, l'erreur ne peut pas apporter des donner. Un erreur comme `error.NotFound` ne peut pas apporter avec lui le chemain vers le fichier qu'il n'a pas trouver. Tu doit toi-meme transferer ces donnees si tu en a de besoin. En echange, toute erreur est exhaustif, et le compilateur te force a generer tout les cas dans un switch case, donc ajouter un erreur dans la fonction est detecter a la compilation et evite donc qu'une erreur ce fasse oublier par accident.
+
+```zig
+const std = @import("std");
+
+const ErreurAge = error{
+    Negatif,
+    TropVieux,
+};
+
+fn validerAge(age: i32) ErreurAge!u8 {
+    if (age < 0) return error.Negatif;
+    if (age > 150) return error.TropVieux;
+    return @intCast(age);
+}
+
+// Le type de retour `!u8` laisse le compilateur déduire l'ensemble d'erreurs
+fn lireAge(texte: []const u8) !u8 {
+    const n = try std.fmt.parseInt(i32, texte, 10); // propage l'erreur si le texte est invalide
+    return validerAge(n);
+}
+
+pub fn main() void {
+    // catch : valeur par défaut en cas d'erreur
+    const a = lireAge("25") catch 0;
+    std.debug.print("a = {d}\n", .{a});
+
+    // catch avec capture : on peut inspecter l'erreur
+    const b = lireAge("abc") catch |err| {
+        std.debug.print("Erreur : {s}\n", .{@errorName(err)});
+        return;
+    };
+    std.debug.print("b = {d}\n", .{b});
+}
+```
+
+## Comptime, Generique et interaction avec le C
+
+#### Comptime et generique
+
+Le mot-cle `comptime` veut dire "doit etre connu pendant la compilation". Un type est une valeur comme une autre, donc une fonction peut en recevoir et en retourner. C'est ce qui remplace les `template` de C++ et les macros de C, sans syntaxe speciale.
+
+```zig
+fn maximum(comptime T: type, a: T, b: T) T {
+    return if (a > b) a else b;
+}
+```
+
+Le premier parametre est un type, et les deux autres l'utilisent. Le compilateur genere une version de la fonction pour chaque `T`. Si `T` ne supporte pas `>`, c'est une erreur de compilation.
+
+On peut aussi retourner un type :
+
+```zig
+fn Pile(comptime T: type, comptime capacite: usize) type {
+    return struct {
+        const Self = @This(); // le type de la structure en cours de definition
+
+        donnees: [capacite]T = undefined,
+        taille: usize = 0,
+
+        fn empiler(self: *Self, valeur: T) !void {
+            if (self.taille == capacite) return error.Pleine;
+            self.donnees[self.taille] = valeur;
+            self.taille += 1;
+        }
+
+        fn depiler(self: *Self) ?T {
+            if (self.taille == 0) return null;
+            self.taille -= 1;
+            return self.donnees[self.taille];
+        }
+    };
+}
+
+const PileDeInt = Pile(i32, 10);
+```
+
+`PileDeInt` est une structure avec un tableau de 10 `i32` et deux fonctions ecrites pour ce type. Elle porte un nom en PascalCase, comme tout type.
+
+Enfin, `@typeInfo` permet d'analyser un type pendant la compilation :
+
+```zig
+const std = @import("std");
+
+const Etudiant = struct {
+    nom: []const u8,
+    age: u8,
+    actif: bool,
+};
+
+fn afficherChamps(valeur: anytype) void {
+    const info = @typeInfo(@TypeOf(valeur)).@"struct";
+
+    inline for (info.fields) |champ| {
+        std.debug.print("{s}\n", .{champ.name});
+    }
+}
+```
+
+`anytype` accepte n'importe quel type. Le `inline for` deroule la boucle a la compilation, parce que la liste des champs n'existe qu'a ce moment-la.
+
+Ce sujet est vaste, alors voici [un lien](https://learningzig.org/lessons/19-generics-and-anytype) pour aller plus loin.
+
+#### Interaction avec C
+
+Dans les anciennes versions de Zig, on avait les fonctions `@cImport` et `@cInclude`, et plusieurs tutoriels en ligne les utilisent encore. Fais bien attention, car ces deux fonctions ont ete retirees dans la version 0.17, et les options du `build.zig` comme `std.Build.Step.TranslateC` sont maintenant obsoletes.
+
+Pour importer du C, on utilise maintenant la commande `zig translate-c`. Elle prend du code C et le traduit en Zig, mais elle affiche le resultat dans le terminal. Il faut donc rediriger la sortie standard (stdout) dans un fichier, que l'on peut ensuite importer comme n'importe quel fichier Zig :
+
+```bash
+zig translate-c header.h > header.zig
+```
+
+```zig
+const c = @import("header.zig");
+```
+
+Comme le fichier traduit ne fait que declarer les fonctions, il faut aussi lier la librairie C au moment de l'execution, par exemple avec `zig run main.zig -lc`.
+
+Il y a aussi quelques options que tu peux ajouter a la commande :
+
+|Option|Exemple|Description|
+|:-|:-|:-|
+|-I|-I./include|Ajoute un chemin dans lequel ton fichier C pourrait avoir besoin d'un `#include`|
+|-D|-DDEBUG=1|Ajoute la definition `DEBUG` avec une valeur de 1|
+|-cflags ... --|-cflags -fshort-enums --|Passe des arguments au compilateur C|
+|-target|-target x86_64-macos-gnu|Traduit pour une plateforme specifique|
+
+Tu peux aussi ecrire toi-meme la declaration, avec le mot-cle `extern "c"`, pour dire que la fonction vient d'une source externe (cet exemple doit etre execute avec `zig run main.zig -lc`) :
+
+```zig
+extern "c" fn puts(s: [*:0]const u8) c_int;
+
+pub fn main() void {
+    _ = puts("Salut depuis le C");
+}
+```
+
+Dans l'autre sens, rendre ton code Zig utilisable depuis C est assez simple. Le mot-cle `export` rend une fonction atteignable a partir de C. Il faut ensuite compiler le projet en tant que librairie, avec `zig build-lib mathtest.zig` (statique) ou avec l'option `-dynamic` (partagee).
+
+```zig
+export fn add(a: c_int, b: c_int) c_int { return a + b; }
+```
+
+Dans les deux directions, Zig essaie de rendre l'interaction la plus agreable possible, en offrant des types specifiques comme `c_int`, `c_uint`, `c_long`, `c_char` et autres.
+
+## Conclusion
+
+Nous avons fait une exploration plutot profonde de la syntaxe de Zig, ainsi que de certaines fonctionnalites plus avancees. Les fichiers de projet comme `build.zig` et une grande partie de la librairie standard sont hors de la portee de ces notes, donc nous te recommandons de continuer a te renseigner et a approfondir tes connaissances.
+
+Merci d'avoir lu jusqu'a la fin.
 
 **Bibliographie**
 - https://izrino.github.io/zig-docs/en/0.17.0/
