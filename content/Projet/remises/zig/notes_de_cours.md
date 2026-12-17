@@ -3,89 +3,94 @@ title = "Notes de cours"
 weight = 2
 +++
 
-## Qu'est-ce que Zig
+## Qu'est-ce que *Zig*
 
-Zig est un language de programmation bas niveau, concu pour etre rebuste, efficace, reutilisable et maintenable. Il a ete cree par [Andrew Kelley](https://andrewkelley.me/) et annonce publiquement en 2016. Son objectif etait de creer un language "plus pragmatique que C" : conserver le controle bas niveau, la portabilite et la simplicite d'execution de C, mais sans preprocesseur ni macros, avec des erreurs explicites et une gestion de la memoire plus sure.
+*Zig* est un langage de programmation bas niveau, conçu pour être robuste, efficace, réutilisable et maintenable. Il a été créé par [Andrew Kelley](https://andrewkelley.me/) et annoncé publiquement en 2016. Son objectif était de créer un langage "plus pragmatique que *C*" : conserver le contrôle bas niveau, la portabilité et la simplicité d'exécution de *C*, mais sans préprocesseur ni macros, avec des erreurs explicites et une gestion de la mémoire plus sûre.
 
-#### Positionnement face a C et autres languages
+#### Positionnement face à *C* et aux autres langages
 
-Comparativement au CPP, Zig ne depend pas de C : il peut s'integrer avec libc (la bibliotheque standard du C), mais un programme Zig peut tres bien compile sans elle. Cela ne l'empeche pas de comprendre, interpreter, compiler et linker du C. Zig peut aussi exporter des fonctions avec l'ABI C pour les rendres appelable depuis C, Python, Rust, etc.
+Comparativement à *C++*, *Zig* ne dépend pas de *C* : il peut s'intégrer avec `libc` (la bibliothèque standard du *C*), mais un programme *Zig* peut très bien être compilé sans elle. Cela ne l'empêche pas de comprendre, interpréter, compiler et lier du *C*. *Zig* peut aussi exporter des fonctions avec l'ABI *C* pour les rendre appelables depuis *C*, *Python*, *Rust*, etc.
 
-|Aspect|C|C++|Rust|Zig|
+|Aspect|*C*|*C++*|*Rust*|*Zig*|
 |-:|:-:|:-:|:-:|:-:|
-|**Controle memoire**|Manuel|Manuel|Verifie par le compilateur|Manuel mais explicite|
-|**Erreurs**|Codes de retour|Exceptions / code de retour|Result / ?| Valeurs d'erreur obligatoires|
-|**Metaprogrammation**|preprocesseur|preprocesseur / templates|macros procedurales|comptime|
-|**Surcharge d'operateurs**|Non|Oui|Oui|Non|
-|**Interoperabilite C**|Native|Native|Via FFI|Tres forte|
-|**Compilation multiples platformes**|Chaine d'outils separee|Chaine d'outils separee|Chaine d'outils separee|Integree au compilateur|
+|**Contrôle de la mémoire**|Manuel|Manuel|Vérifié par le compilateur|Manuel mais explicite|
+|**Erreurs**|Codes de retour|Exceptions / codes de retour|`Result` / `?`|Valeurs d'erreur obligatoires|
+|**Métaprogrammation**|Préprocesseur|Préprocesseur / templates|Macros procédurales|`comptime`|
+|**Surcharge d'opérateurs**|Non|Oui|Oui|Non|
+|**Interopérabilité avec *C***|Native|Native|Via FFI|Très forte|
+|**Compilation multiplateforme**|Chaîne d'outils séparée|Chaîne d'outils séparée|Chaîne d'outils séparée|Intégrée au compilateur|
 
-Zig n'a pas de flux de controle cache : Pas de proprietes implicites, pas de surcharge d'operateurs, pas d'allocations invisibles, pas de macros ni d'expeptions. Ce qui ce passe est ce qui est ecrit et ce que tu lis, tout est explicite. Ces critere ne sont pas aleatoire, il ont ete minusieusement selectionner dans le buts de rendre le code plus claire et produire  des logiciels plus robustes, optimaux et reutilisables.
+*Zig* n'a pas de flux de contrôle caché : pas de propriétés implicites, pas de surcharge d'opérateurs, pas d'allocations invisibles, pas de macros ni d'exceptions. Ce qui se passe est ce qui est écrit et ce que tu lis, tout est explicite. Ces critères ne sont pas aléatoires, ils ont été minutieusement sélectionnés dans le but de rendre le code plus clair et de produire des logiciels plus robustes, optimaux et réutilisables.
 
-#### Utilite et cas d'usage
+#### Utilité et cas d'usage
 
-Zig n'a pas encore atteint la version 1.0, et sa bibliotheque standard change encore beaucoup. Cela la rend moins attraillante pour de grandes entreprises avec beaucoup d'argent en jeu, mais cela n'a pas empecher une grande communauter open-source a se developper autour.
+*Zig* n'a pas encore atteint la version 1.0, et sa bibliothèque standard change encore beaucoup. Cela le rend moins attrayant pour de grandes entreprises avec beaucoup d'argent en jeu, mais cela n'a pas empêché une grande communauté open source de se développer autour.
 
-Ce language est particulierement adapte aux programmes proches du materiel et sensibles aux performances : outils de ligne de commande, serveurs a faible latence, bases de donnees, noyaux ou pilotes, systemes embarques, logiciels temps reel, plugins WebAssembly et bibliotheques exposees via l'ABI C.
+Ce langage est particulièrement adapté aux programmes proches du matériel et sensibles aux performances : outils en ligne de commande, serveurs à faible latence, bases de données, noyaux ou pilotes, systèmes embarqués, logiciels en temps réel, plugins WebAssembly et bibliothèques exposées via l'ABI *C*.
 
-Pour le bien de ce cours, nous allons utiliser la version 0.17 qui est, en date du 2 octobre 2026, la derniere version publier.
+Pour les besoins de ce cours, nous allons utiliser la version 0.17, qui est, en date du 2 octobre 2026, la dernière version publiée.
 
 ## Introduction et commandes
 
 #### Installation
 
-Vue que Zig est en developpement constant, nous allons utiliser [ZVM (Zig Version Manager)](https://www.zvm.app/), qui va nous permettre d'installer notre version facilement et controller les futures versions quand elles sortirons.
+Puisque *Zig* est en développement constant, nous allons utiliser [ZVM (Zig Version Manager)](https://www.zvm.app/), qui nous permet d'installer la version voulue facilement et de gérer les futures versions quand elles sortiront.
 
-L'installation de ZVM consiste d'une simple commande dependament de ton systeme opperatif:
+L'installation de ZVM consiste en une simple commande, selon ton système d'exploitation :
 
-**Windows PowerShell:**
-```ps
+**Windows PowerShell :**
+
+```powershell
 irm https://www.zvm.app/install.ps1 | iex
 ```
-**Linux bash:**
+
+**Linux bash :**
+
 ```bash
 curl https://www.zvm.app/install.sh | bash
 ```
 
-Apres un redemarrage pour lier le chemain vers l'executable de ZVM, on peut maintenant l'utiliser. ZVM a plusieurs fonctions et outils, mais dans le cadre de ce cours, nous allons seulement utiliser `zvm use`. Pour en apprendre plus sur les options de ZVM, je vous recommande d'utiliser la commande `zvm --help` et de rechercher les differents guides sur leurs site, car ZVM n'offre pas de "cheat-sheet" des options.
+Après un redémarrage, qui permet de lier le chemin vers l'exécutable de ZVM, tu peux maintenant l'utiliser. ZVM a plusieurs fonctions et outils, mais dans le cadre de ce cours, nous allons seulement utiliser `zvm install` et `zvm use`. Pour en apprendre plus sur les options de ZVM, je te recommande d'utiliser la commande `zvm --help` et de chercher les différents guides sur leur site, car ZVM n'offre pas d'aide-mémoire des options.
 
-Un coups que nous avons ZVM d'installer, nous pouvons roulez ces deux commandes:
+Une fois ZVM installé, nous pouvons exécuter ces deux commandes :
+
 ```bash
 zvm install 0.17.0
 zvm use 0.17.0
 ```
 
-Ces commendes sont plutot explicite, la premiere installe zig 0.17.0, avec le compilateur et toutes les fichiers de la librairie standard, tandis que la seconde commande dit d'activer la zig 0.17.0 dans le shell. Pour valider que tout fonctionne, la commande `zig version` doit afficher `0.17.0`.
+Ces commandes sont plutôt explicites : la première installe *Zig* 0.17.0, avec le compilateur et tous les fichiers de la bibliothèque standard, tandis que la seconde active *Zig* 0.17.0 dans le shell. Pour valider que tout fonctionne, la commande `zig version` doit afficher `0.17.0`.
 
-#### Aide-memoire des commandes
+#### Aide-mémoire des commandes
 
-Comparativement a C++, tout en zig passe par le meme executable. En effet, la commande `zig` agit comme compilateur, outil de build, formateur et gestionnaire de tests. Pour nous aider a nous reperer a travers tout cela, je vous propose cette "cheatsheet" qui comporte les commandes que l'on va avoir le plus de besoin; Pour avoir la liste complete, utilisez `zig --help` et `zig <commande> --help`.
+Comparativement à *C++*, tout en *Zig* passe par le même exécutable. En effet, la commande `zig` agit comme compilateur, outil de build, formateur et gestionnaire de tests. Pour nous aider à nous y retrouver, nous te proposons cet aide-mémoire, qui comporte les commandes dont nous aurons le plus besoin. Pour avoir la liste complète, utilise `zig --help` et `zig <commande> --help`.
 
-|Commande|Role|
+|Commande|Rôle|
 |:-|:-|
-|**Compiler et executer un fichier**||
-|`zig run main.zig`|Compile et execute immediatement|
-|`zig run main.zig -- arg1 arg2`|Idem, en passant des arguments au programme (apres `--`)|
-|`zig test main.zig`|Execute les blocs `test` du fichier|
+|**Compiler et exécuter un fichier**||
+|`zig run main.zig`|Compile et exécute immédiatement|
+|`zig run main.zig -- arg1 arg2`|Idem, en passant des arguments au programme (après `--`)|
+|`zig test main.zig`|Exécute les blocs `test` du fichier|
 |**Compiler un projet**||
 |`zig build`|Compile le projet|
-|`zig build run`|Compile et execute (si `build.zig` definit un etape `run`)|
-|`zig build test`|Execute les tests du projet|
-|`zig build -Doptimize=ReleaseSafe`|Compile avec un mode d'optimisation precis|
+|`zig build run`|Compile et exécute (si `build.zig` définit une étape `run`)|
+|`zig build test`|Exécute les tests du projet|
+|`zig build -Doptimize=ReleaseSafe`|Compile avec un mode d'optimisation précis|
 |`zig build -Dtarget=x86_64-windows`|Compile pour une autre plateforme|
 |**Autres outils**||
 |`zig fmt fichier.zig`|Reformate le code selon le style officiel|
 |`zig std`|Ouvre la documentation de la bibliothèque standard dans le navigateur|
 |`zig targets`|Liste les plateformes de compilation disponibles|
-|`zig zen`|Affiche le « Zen de Zig »|
+|`zig zen`|Affiche le "Zen de *Zig*"|
 
-Pour la continuation des notes de cours, nous recommandons vraiment de se familiarizer avec certaines de ces commandes, pour etre capable de tester le code demontrer.
+Pour la suite des notes de cours, je te recommande vraiment de te familiariser avec certaines de ces commandes, afin d'être capable de tester le code présenté.
 
 ## Syntaxe et types de base
 
 #### Hello, World
 
-Zig a plusieurs particulariter dans sont language, et donc je pense que la meilleur facon de commencer est avec le classique :
+*Zig* a plusieurs particularités dans son langage, donc je pense que la meilleure façon de commencer est avec le classique :
+
 ```zig
 const std = @import("std");
 
@@ -95,37 +100,37 @@ pub fn main() void {
 }
 ```
 
-ce code affiche "Hello, World" dans le terminal, et bien qu'il semble simple, il cache beaucoup de complexiter, donc examinons le.
+Ce code affiche "Hello, World" dans le terminal. Bien qu'il semble simple, il cache beaucoup de complexité, donc examinons-le.
 
-- `@import(...)` : importe un module ou fichier a partir de son nom. Toute les fonctions implementer par le compilateur et non la librairie standard commence par le `@`.
-- `const std = @import("std");` : assosie la variable constante `std` a la librairie standard. Pour acceder a un composant dans la librairie, du doit donc faire `std.quelque_chose`.
-- `pub` : rend la fonction publique, permet d'etre vue a travers un importation, au lieu d'etre limiter au fichier actuel. Le compilateur en a besoin pour etre capable de trouver la fonction main.
-- `fn main() void` : definit une fonction avec le nom main, qui retoure un void (donc rien).
-- `const world = "World";` : le type de la variable constante (dans ce cas, `*const [5:0]u8` ou `[]const u8`) est deviner par le compilateur avec la valeur d'initialization. On aurais aussi put ecrire `const w : []const u8 = "a";` peut explicitement dire le type.
-- `std.debug.print` : formate un string, et l'affiche dans le terminal en tant qu'erreur (stderr).
-- `{s}` : dit au formateur que la variable a cette position devrait etre un string. `{d}` est pour les nombres, et `{}` pour les boolean.
-- `.{world}` : ceci est appeller un [tuple](https://zigtutorial.org/tuples/). La facon la plus simple de l'expliquer est une liste d'argument de differente types qui existe uniquement a compile time. Plus sur eux un peut plus tard.
+- `@import(...)` : importe un module ou un fichier à partir de son nom. Toutes les fonctions implémentées par le compilateur, et non par la bibliothèque standard, commencent par `@`.
+- `const std = @import("std");` : associe la constante `std` à la bibliothèque standard. Pour accéder à un composant de la bibliothèque, tu dois donc écrire `std.quelque_chose`.
+- `pub` : rend la fonction publique, ce qui permet de la voir à travers une importation au lieu de la limiter au fichier actuel. Le compilateur en a besoin pour trouver la fonction `main`.
+- `fn main() void` : définit une fonction nommée `main` qui retourne `void` (donc rien).
+- `const world = "World";` : le type de la constante (dans ce cas, `*const [5:0]u8`, utilisé comme `[]const u8`) est deviné par le compilateur à partir de la valeur d'initialisation. Nous aurions aussi pu écrire `const world: []const u8 = "World";` pour indiquer le type explicitement.
+- `std.debug.print` : formate une chaîne de caractères et l'affiche dans le terminal, sur la sortie d'erreur (`stderr`).
+- `{s}` : indique au formateur que la valeur à cette position est une chaîne de caractères. `{d}` est pour les nombres, et `{}` pour les booléens.
+- `.{world}` : ceci s'appelle un [tuple](https://zigtutorial.org/tuples/). La façon la plus simple de l'expliquer est une liste d'arguments de types différents qui existe uniquement à la compilation. Nous y reviendrons plus tard.
 
-Cet example etait beaucoup d'un seul coups, donc allons-y plus doucement.
+Cet exemple en contenait beaucoup d'un seul coup, donc allons-y plus doucement.
 
 #### Variables
 
-En Zig, une variable peut être soit de type `const`, soit de type `var`. Contrairement au C, où il est possible de supprimer le caractère constant d’une variable à l’aide d’astuces liées aux pointeurs, le compilateur Zig empêche ce genre d’astuces, car les constantes en Zig peuvent être éliminées lors de l’optimisation; de plus, même si l’on utilise une astuce pour pouvoir les modifier, cela entraîne un comportement indéfini. Aussi, Zig prefere par convention les `const`, donc si tu a un `var` que tu ne modifie pas, le compilateur vas le rejeter.
+En *Zig*, une variable peut être déclarée soit avec `const`, soit avec `var`. Contrairement à *C*, où il est possible de supprimer le caractère constant d'une variable à l'aide d'astuces liées aux pointeurs, le compilateur *Zig* empêche ce genre d'astuces, car les constantes en *Zig* peuvent être éliminées lors de l'optimisation. De plus, même si l'on utilise une astuce pour les modifier, cela entraîne un comportement indéfini. Aussi, *Zig* préfère par convention les `const`, donc si tu as une `var` que tu ne modifies pas, le compilateur la rejette.
 
-Generalement, la type de la variable va etre inferer par le compilateur selon la valeur que tu lui assigne, mais tu peut le specifier toi-meme, en ecrivant `: <type>` apres le nom de la variable. Parlant de types, Zig en compore plusieurs, et on vas les explorer au fur et a messure que l'on avance. Pour le moment, je vais presenter les classiques :
+En général, le type de la variable est inféré par le compilateur selon la valeur que tu lui assignes, mais tu peux le spécifier toi-même en écrivant `: <type>` après le nom de la variable. Parlant de types, *Zig* en compte plusieurs, et nous les explorerons au fur et à mesure. Pour le moment, nous allons présenter les classiques :
 
-|Categorie|Types|
+|Catégorie|Types|
 |:-|:-|
-|Boolean|bool|
-|entier signier|i8, i16, i32, i64, i128, isize|
-|entier non-signier|u8, u16, u32, u64, u128, usize|
-|nombre a virgule|f16, f32, f64, f80, f128|
+|Booléen|`bool`|
+|Entiers signés|`i8`, `i16`, `i32`, `i64`, `i128`, `isize`|
+|Entiers non signés|`u8`, `u16`, `u32`, `u64`, `u128`, `usize`|
+|Nombres à virgule|`f16`, `f32`, `f64`, `f80`, `f128`|
 
-Mais zig offre aussi des entiers a taille specifiques, sous la syntaxe `iN` et `uN`. donc `i7` et `u200` sont tout a fait valide. Il y a des limites par contre, de 0 bit, jusqu'a 65535. Par contre, la majoriter de ces types sont arrondi a l'octet, et les bits non-utiliser sont considerer comme du padding.
+*Zig* offre aussi des entiers de taille spécifique, avec la syntaxe `iN` et `uN`. Ainsi, `i7` et `u200` sont tout à fait valides. Il y a des limites, par contre : de 0 bit jusqu'à 65535 bits. La majorité de ces types sont arrondis à l'octet, et les bits non utilisés sont considérés comme du "padding".
 
-Ceux-ci sont les plus simple a comprendre pour le moment. Evidemant, tout ce qui est struct, enums, unions, pointers ou autres sont aussi des types valides, mais ils serons explorer plus tard.
+Ceux-ci sont les plus simples à comprendre pour le moment. Évidemment, tout ce qui est `struct`, `enum`, `union`, pointeur ou autre est aussi un type valide, mais nous les explorerons plus tard.
 
-il y a aussi deux prefixe de types, dont `?` pour les optionnel, et `!` pour les erreur, donc `?u64` veux dire : un entier non-signier qui peut etre null au lieu d'une valeur. Et `!f64` veux dire : soit un essemble d'erreur (plus la dessus plus tard) ou un float the 64 bits. Faire attention a ne pas confondre `?` avec undefined, je vous invite a regarder le scripts en dessous pour plus de detail:
+Il y a aussi deux préfixes de types : `?` pour les optionnels et `!` pour les erreurs. Ainsi, `?u64` veut dire "un entier non signé qui peut être `null` au lieu d'une valeur", et `!f64` veut dire "soit un ensemble d'erreurs (plus de détails plus tard), soit un nombre à virgule de 64 bits". Fais attention à ne pas confondre `?` avec `undefined`. Nous t'invitons à regarder le code ci-dessous pour plus de détails :
 
 ```zig
 const std = @import("std");
@@ -134,7 +139,7 @@ pub fn main() void {
     const age = 25; // type inféré par le compilateur
     const prix: f64 = 19.99; // type explicite
     const petit: u7 = 100; // entier de 7 bits (0 à 127)
-    // le prochain est un slice, plus la dessus dans la section sur la memoire
+    // la prochaine est une slice, plus de détails dans la section sur la mémoire
     const nom: ?[]const u8 = null; // optionnel : une valeur ou null
 
     var compteur: u32 = 0; // var : peut être modifiée
@@ -147,54 +152,55 @@ pub fn main() void {
 }
 ```
 
-Zig recommande d'utiliser le snake_case pour le nom des variables.
+*Zig* recommande d'utiliser le `snake_case` pour le nom des variables.
 
-#### Opperateurs
+#### Opérateurs
 
-Bien que zig n'offre pas de surcharge d'operateurs, par contre les types de base dans Zig viennent avec un riche ecosysteme d'opperateur par default:
+Bien que *Zig* n'offre pas de surcharge d'opérateurs, les types de base viennent avec un riche écosystème d'opérateurs par défaut :
 
-|Operateurs|Description|Types concerner|
+|Opérateurs|Description|Types concernés|
 |:-|:-|:-|
-|+, - (a-b), - (-a), *|Opérateurs arithmétiques, avec détection du dépassement (voir ci-dessous)|Types numerique|
-|/, %|Opperateur division|entier non-signer et float uniquement|
-|+%, -%, *%|Opperateur "wrapping", atteindre le max retourne au debut|Type numerique|
-|+\|, -\|, *\||Opperateur "saturing", atteindre le max bloque au max|Type numerique|
-|==, !=, >, <, >=, <=|Opperateur de comparaison|Types numerique, boolean ou applicable|
-|and, or, ! (!a)|Opperateur logique|boolean|
-|&, \|, ^, ~ (~a), \<\<, \>\>|Opperateur "bitwise"|entier uniquement|
+|`+`, `-` (`a - b`), `-` (`-a`), `*`|Opérateurs arithmétiques, avec détection du dépassement (voir ci-dessous)|Types numériques|
+|`/`, `%`|Opérateurs de division|Entiers non signés et nombres à virgule uniquement|
+|`+%`, `-%`, `*%`|Opérateurs "wrapping" : atteindre le maximum retourne au début|Types numériques|
+|`+\|`, `-\|`, `*\|`|Opérateurs "saturating" : atteindre le maximum bloque au maximum|Types numériques|
+|`==`, `!=`, `>`, `<`, `>=`, `<=`|Opérateurs de comparaison|Types numériques, booléens et autres types comparables|
+|`and`, `or`, `!` (`!a`)|Opérateurs logiques|Booléens|
+|`&`, `\|`, `^`, `~` (`~a`), `<<`, `>>`|Opérateurs "bitwise"|Entiers uniquement|
 
-Zig est plutot strict sur ce qui se passe quand le resultat d'une opperation depasse ce que le type peut contenir; Si le compilateur peut le voir à la compilation, c'est une erreur de compilation. Sinon, tout dépend du mode d'optimisation (le -Doptimize de l'aide-mémoire). En Debug et ReleaseSafe, le dépassement est détecté à l'exécution et le programme plante. En ReleaseFast et ReleaseSmall, le compilateur suppose qu'il n'arrive jamais, et le résultat est un comportement indéfini. C'est pour cette raison que +% et +| existent: ils te permettent de choisir toi-même ce qui arrive (retour au début ou blocage au maximum), peu importe le mode de compilation. Pour plus de détails, voir [ce lien](https://zigtutorial.org/integer-overflow/).
+*Zig* est plutôt strict sur ce qui se passe quand le résultat d'une opération dépasse ce que le type peut contenir. Si le compilateur peut le voir à la compilation, c'est une erreur de compilation. Sinon, tout dépend du mode d'optimisation (le `-Doptimize` de l'aide-mémoire). En `Debug` et `ReleaseSafe`, le dépassement est détecté à l'exécution et le programme plante. En `ReleaseFast` et `ReleaseSmall`, le compilateur suppose qu'il n'arrive jamais, et le résultat est un comportement indéfini. C'est pour cette raison que `+%` et `+|` existent : ils te permettent de choisir toi-même ce qui arrive (retour au début ou blocage au maximum), peu importe le mode de compilation. Pour plus de détails, voir [ce lien](https://zigtutorial.org/integer-overflow/).
 
-Ont peut aussi voir qu'on ne peut pas vraiment diviser un entier signer avec les opperateurs. Pour ce faire, on doit utiliser l'une des plusieurs functions implementer par le compilateur, d'ont : `@divTrunc`, `@divFloor`, `@rem` et `@mod`.
+Nous pouvons aussi remarquer qu'il n'est pas vraiment possible de diviser un entier signé avec ces opérateurs. Pour ce faire, il faut utiliser l'une des fonctions implémentées par le compilateur, dont `@divTrunc`, `@divFloor`, `@rem` et `@mod`.
 
-Une bonne partie de ces opperateurs peuvent etre fait "sur-place", avec le signe `=` a la fin, comme `+=` ou `-%=`.
+Une bonne partie de ces opérateurs peuvent être appliqués "sur place" avec le signe `=` à la fin, comme `+=` ou `-%=`.
 
-D'autre opperateur existe, mais ceux-ci sont les plus important pour commencer.
+D'autres opérateurs existent, mais ceux-ci sont les plus importants pour commencer.
 
 #### Fonctions
 
-Tous language implemente des fonctions d'une facon ou d'une autre, et tous legerement different. Pour cette raison, nous croyons que la meilleur facon de presenter les fonctions est de l'est comparer au C++ :
-1. Les parametres ne peuvent pas etre changer, ils sont tous considerer comme `const`. Si tu souhaite modifier la valeurs d'un caller, tu doit le passer dans un pointeur (*i32). 
-2. Tu ne peut pas ignorer un argument d'une fonction. Si tu en a pas de besoin, tu doit le disgarder manuellement.
-3. Aucun overloading et aucun parametre par default. un nom veux dire une fonction, ce que tu ecrit est ce qui se passe.
-4. Tu ne peut pas ignorer la valeur de retour. Cela est pour deux raison : premierement, ca evite des erreurs d'oublie, et deuxiemement, vue que les erreurs sont retourner, le language te force a gerer les erreurs, et non juste les ignorer.
-5. l'ordre de definition des fonctions n'ont pas d'importance dans le fichier. Dans C++, quelque chose doit etre definit avant d'etre utiliser, en Zig, tant que la definition existe dans le fichier, il va etre correct.
+Tous les langages implémentent des fonctions d'une façon ou d'une autre, et tous le font légèrement différemment. Pour cette raison, je crois que la meilleure façon de présenter les fonctions est de les comparer à *C++* :
+
+1. Les paramètres ne peuvent pas être modifiés, ils sont tous considérés comme `const`. Si tu souhaites modifier la valeur chez l'appelant, tu dois passer un pointeur (`*i32`).
+2. Tu ne peux pas ignorer un argument d'une fonction. Si tu n'en as pas besoin, tu dois le rejeter explicitement.
+3. Aucune surcharge et aucun paramètre par défaut : un nom veut dire une fonction, et ce que tu écris est ce qui se passe.
+4. Tu ne peux pas ignorer la valeur de retour. Il y a deux raisons à cela : premièrement, cela évite des oublis, et deuxièmement, comme les erreurs sont retournées, le langage te force à les gérer et non à les ignorer.
+5. L'ordre de définition des fonctions n'a pas d'importance dans le fichier. En *C++*, quelque chose doit être défini avant d'être utilisé; en *Zig*, tant que la définition existe dans le fichier, c'est correct.
 
 ```zig
 const std = @import("std");
 
 pub fn main() void {
-    _ = retOne(true); // tu doit quand-meme faire quelque chose avec le return, meme si tu en a pas de besoin, dans cette example, disarder
+    _ = retOne(true); // tu dois quand même faire quelque chose avec le retour, même si tu n'en as pas besoin; dans cet exemple, nous le rejetons
     var a = addOne(1);
     incr(&a);
     std.debug.print("{d}\n", .{a});
 }
 
 fn incr(p: *u32) void {
-    p.* = p.* + 1; // plus sur les pointer un peu plus tard
+    p.* = p.* + 1; // plus de détails sur les pointeurs un peu plus tard
 }
 fn retOne(useless: bool) u32 {
-    _ = useless; // disarder la variable que l'on utilise pas
+    _ = useless; // rejette le paramètre que tu n'utilises pas
     return 1;
 }
 fn addOne(v: u32) u32 {
@@ -202,31 +208,35 @@ fn addOne(v: u32) u32 {
 }
 ```
 
-Zig recommande d'utiliser le camelCase pour le nom des fonctions. PascalCase si elle retoure un type, mais plus la dessus dans la section comptime.
+*Zig* recommande d'utiliser le `camelCase` pour le nom des fonctions, et le `PascalCase` si elles retournent un type (plus de détails dans la section sur `comptime`).
 
 #### Structures
 
-Zig n'a pas de classe ni d'heritage, au lieux, pour stocker plusieurs donnees, tu utilise des structures. il y a 3 types de structures: un `struct`, plusieurs champs, mais leurs ordres n'est pas guarentie par le compilateur et peut le changer; un `extern struct` utilise l'ordre de de `C`, pour communiquer avec du code pas ecrit en Zig; et un `packed struct`, ou on utilise chaque bit possible sans aucun padding ni alignement entre les champs, le compilateur utilise l'entier avec la some des bits des champs et utilise des opperateurs "bitwise" pour extraire les valeurs.
+*Zig* n'a ni classe ni héritage. Au lieu de cela, pour stocker plusieurs données, tu utilises des structures. Il y a trois sortes de structures :
 
-Un champ est defini par un nom, suivi par une specification du types obligatoire, suivi par une valeur par default si desirer. A la fin d'un field, au lieu de mettre un `;`, tu doit mettre une virgule. Tu peut aussi mettre des variables dans ta structure: un `const` est partager mais non-modifiable; et un `var` est partager et modifiable, similaire au `static` dans C++. Pour expliquer simplement, les champs font partie de la structure, tandis que les variables et constantes font partie du namespace de la structure. 
+- une `struct` ordinaire, avec plusieurs champs, mais dont l'ordre n'est pas garanti par le compilateur, qui peut le changer;
+- une `extern struct`, qui utilise l'ordre de *C* pour communiquer avec du code non écrit en *Zig*;
+- une `packed struct`, où chaque bit est utilisé sans aucun "padding" ni alignement entre les champs : le compilateur utilise l'entier dont la taille correspond à la somme des bits des champs et utilise des opérateurs "bitwise" pour extraire les valeurs.
 
-Nommer une structure est similaire au importation, tu doit initializer une variable constante avec la structure.
+Un champ est défini par un nom, suivi d'une spécification de type obligatoire, puis d'une valeur par défaut si désirée. À la fin d'un champ, au lieu de mettre un `;`, tu dois mettre une virgule. Tu peux aussi mettre des variables dans ta structure : une `const` est partagée mais non modifiable, et une `var` est partagée et modifiable, de façon similaire à `static` en *C++*. Pour expliquer simplement, les champs font partie de la structure, tandis que les variables et les constantes font partie de l'espace de noms (namespace) de la structure.
 
-Il y a plusieurs options pour initializer une structures, vous pouvez regarder le code si-dessous pour 2 examples (toutes les resultats mis en commentaire on ete calculer sur un ordinateur 64bits, selon ton architecture, ils peuvents changer):
+Nommer une structure est similaire à une importation : tu dois initialiser une constante avec la structure.
+
+Il y a plusieurs façons d'initialiser une structure. Tu peux regarder le code ci-dessous pour deux exemples (tous les résultats en commentaire ont été calculés sur un ordinateur 64 bits; selon ton architecture, ils peuvent changer) :
 
 ```zig
 const std = @import("std");
 
 const Foo = struct {
-    const valeur : i256 = -1; // i256 pour demontrer que valeur ne vas pas etre dans la structure
+    const valeur: i256 = -1; // i256 pour démontrer que valeur ne sera pas dans la structure
     a: bool = true,
     b: u30,
     c: bool,
 };
 const Bar = extern struct {
-    var valeur : i256 = 100;
+    var valeur: i256 = 100;
     a: bool,
-    b: u32, // u30 est invalide dans une structure externe, car C n'a pas d'equivalent
+    b: u32, // u30 est invalide dans une structure externe, car C n'a pas d'équivalent
     c: bool,
 };
 const Baz = packed struct {
@@ -237,41 +247,41 @@ const Baz = packed struct {
 
 pub fn main() void {
     std.debug.print(
-        "Foo: size = {d}, align = {d}\n",
+        "Foo : taille = {d}, alignement = {d}\n",
         .{ @sizeOf(Foo), @alignOf(Foo) },
-    ); // Foo: size = 8, align = 4
+    ); // Foo : taille = 8, alignement = 4
 
     std.debug.print(
-        "Bar: size = {d}, align = {d}\n",
+        "Bar : taille = {d}, alignement = {d}\n",
         .{ @sizeOf(Bar), @alignOf(Bar) },
-    ); // Bar: size = 12, align = 4
+    ); // Bar : taille = 12, alignement = 4
 
     std.debug.print(
-        "Baz: size = {d}, align = {d}\n",
+        "Baz : taille = {d}, alignement = {d}\n",
         .{ @sizeOf(Baz), @alignOf(Baz) },
-    ); // Baz: size = 4, align = 4
+    ); // Baz : taille = 4, alignement = 4
 
     std.debug.print("Foo.valeur = {d}\n", .{Foo.valeur});
-    
-    std.debug.print("Bar.valeur before = {d}\n", .{Bar.valeur});
+
+    std.debug.print("Bar.valeur avant = {d}\n", .{Bar.valeur});
     Bar.valeur = 200;
-    std.debug.print("Bar.valeur after = {d}\n", .{Bar.valeur});
+    std.debug.print("Bar.valeur après = {d}\n", .{Bar.valeur});
 
     const foo = Foo{ .b = 10, .c = false };
     std.debug.print(
-        "Foo instance: a = {}, b = {d}, c = {}\n",
+        "Instance de Foo : a = {}, b = {d}, c = {}\n",
         .{ foo.a, foo.b, foo.c },
     );
 
-    const bar : Bar = .{ .a = false, .b = 5, .c = true };
+    const bar: Bar = .{ .a = false, .b = 5, .c = true };
     std.debug.print(
-        "Bar instance: a = {}, b = {d}, c = {}\n",
+        "Instance de Bar : a = {}, b = {d}, c = {}\n",
         .{ bar.a, bar.b, bar.c },
     );
 }
 ```
 
-Tu peux mettre des fonctions dans une structure, mais ce sont des fonctions ordinaires qui vivent dans le namespace de la structure; Il n'y a ni syntaxe spéciale pour les méthodes, ni mot-clé this. Par contre, quand le premier paramètre d'une fonction est du type de la structure (ou un pointeur vers celui-ci), Zig permet de l'appeler avec un point: `compteur.incrementer()` au lieu de `Compteur.incrementer(&compteur)`. C'est aussi pourquoi `self` n'est pas un mot-clé, c'est seulement le nom habituel que l'ont donne au premier paramètre. Pour modifier l'instance, ce paramètre doit être un pointeur (*Compteur), et la variable sur laquelle tu appelles la fonction doit être un var. Le code suivant montre les deux écritures:
+Tu peux mettre des fonctions dans une structure, mais ce sont des fonctions ordinaires qui vivent dans l'espace de noms de la structure. Il n'y a ni syntaxe spéciale pour les méthodes, ni mot-clé `this`. Par contre, quand le premier paramètre d'une fonction est du type de la structure (ou un pointeur vers celui-ci), *Zig* permet de l'appeler avec un point : `compteur.incrementer()` au lieu de `Compteur.incrementer(&compteur)`. C'est aussi pourquoi `self` n'est pas un mot-clé : c'est seulement le nom habituel que l'on donne au premier paramètre. Pour modifier l'instance, ce paramètre doit être un pointeur (`*Compteur`), et la variable sur laquelle tu appelles la fonction doit être une `var`. Le code suivant montre les deux écritures :
 
 ```zig
 const std = @import("std");
@@ -311,15 +321,16 @@ pub fn main() void {
 }
 ```
 
-Zig recommande d'utiliser le PascalCase pour le nom des structures et autres types.
+*Zig* recommande d'utiliser le `PascalCase` pour le nom des structures et des autres types.
 
-#### Flux de controle
+#### Flux de contrôle
 
-La syntax des flux de controle de base (if, while, for, switch) ressemblent a celles de C++, donc je vais me concentrer sur ce qui est different :
-1. `if`, `while` et `switch` sont des expressions, elle retournent donc une value. `const partie = if(n %2 == 0) "pair" else "impair";` est donc valide.
-2. Un `switch` doit etre exhaustif, et chaque valeur possible doit etre couverte, sinon il faut une branche else. Il n'y a pas de passage implicite a la branche suivante, donc on a pas besoin de `break`. Les plages de valeurs utilise `...` et incluent la fin. `1...3` veut dire 1, 2 et 3.
-3. Pas de `for(;;)` ni de `do while`. le `for` parcourt une sequence, et le `while` peut recevoir une expression de continuation, qui s'execute a chaque tour : `while(i < 10) : (i+=1)`. `break` et `continue` existe encore.
-4. les captures `|x|`. le `for` donne la valeur courante entre barres verticale : `for(0..5) |i|` repete avec i de 0 a 4 (Les plages de valeurs utilise `..` et exlut la fin contrairement au switch). Cette capture est aussi utiliser pour les optionnel comme `?u32` : `if(opt) |v|` execute le bloc uniquement si opt n'est pas null, et v contient alors la valeur. Comme pour les arguments d'une fonction, Zig refuse une capture inutilisee. Si tu n'en a pas besoin, ecris `|_|`.
+La syntaxe des flux de contrôle de base (`if`, `while`, `for` et `switch`) ressemble à celle de *C++*, donc nous allons nous concentrer sur ce qui est différent :
+
+1. `if`, `while` et `switch` sont des expressions, elles retournent donc une valeur. `const parite = if (n % 2 == 0) "pair" else "impair";` est donc valide.
+2. Un `switch` doit être exhaustif : chaque valeur possible doit être couverte, sinon il faut une branche `else`. Il n'y a pas de passage implicite à la branche suivante, donc on n'a pas besoin de `break`. Les plages de valeurs utilisent `...` et incluent la fin : `1...3` veut dire 1, 2 et 3.
+3. Pas de `for (;;)` ni de `do while`. Le `for` parcourt une séquence, et le `while` peut recevoir une expression de continuation, qui s'exécute à chaque tour : `while (i < 10) : (i += 1)`. `break` et `continue` existent encore.
+4. Les captures `|x|`. Le `for` donne la valeur courante entre barres verticales : `for (0..5) |i|` répète avec `i` de 0 à 4 (dans un `for`, les plages utilisent `..` et excluent la fin, contrairement au `switch`). Cette capture est aussi utilisée pour les optionnels comme `?u32` : `if (opt) |v|` exécute le bloc uniquement si `opt` n'est pas `null`, et `v` contient alors la valeur. Comme pour les arguments d'une fonction, *Zig* refuse une capture inutilisée. Si tu n'en as pas besoin, écris `|_|`.
 
 ```zig
 const std = @import("std");
@@ -351,106 +362,108 @@ pub fn main() void {
 
 #### Pointeurs, tableaux et slices
 
-On les as utiliser tout au long des notes de cours sans jamais les expliquer, donc je pence qu'il est bon-temps que l'on vous presente les pointeurs dans Zig. La syntaxe pour un pointeur est plutot simple, `*T` pour son type, on creer une reference avec `&x`, et on le dereference avec `p.*`. Bien que la syntaxe elle-meme est simple, Zig ajoute une coupe de regles que Zig impose que est plutot different de C ou C++. Par example, un pointeur ne peut pas etre null a pars si tu le dit explicitement avec `?*T` et tu ne peut pas faire d'arithemtique sur un pointer. 
+Nous les avons utilisés tout au long des notes de cours sans jamais les expliquer, donc je pense qu'il est temps de te présenter les pointeurs en *Zig*. La syntaxe d'un pointeur est plutôt simple : `*T` pour son type, `&x` pour créer une référence et `p.*` pour la déréférencer. Bien que la syntaxe soit simple, *Zig* impose quelques règles plutôt différentes de celles de *C* ou *C++*. Par exemple, un pointeur ne peut pas être `null` à moins de le dire explicitement avec `?*T`, et tu ne peux pas faire d'arithmétique sur un pointeur `*T`.
 
-Un pointeur qui est `*const T` est considerer comme lecture-seul, tandis que `*T` est lecture-ecriture. c'est cette regle qui nous permet de faire une fonction qui marche aussi sur des variables constante.
+Un pointeur `*const T` est considéré comme en lecture seule, tandis qu'un pointeur `*T` est en lecture-écriture. C'est cette règle qui nous permet de faire une fonction qui fonctionne aussi sur des variables constantes.
 
-Aussi, bien que l'on doit utiliser `p.*` pour dereferencer, Zig nous permet de simplement faire `p.valeur`, sans fleche (`->`) comme en C++.
-
----
-
-Un tableau est tres similaire au C++, la syntaxe du type est `[N]T`, ou N est connus a compilation. `[3]u8` et `[4]u8` sont donc considerer comme des types different. Pour l'initializer, tu peut aussi ecrire `[_]u8{1,2,3}` pour laisser le compilateur compter le nombre d'element. Un tableau est considerer comme une seul valeur, donc la passer copie chaques elements, Donc un tableau en Zig ne devient jamais un pointeur silencieusement comme cela peut arriver dans C++, si tu en veux un pointeur vers un tableau, tu doit ecrire `*[N]T` explicitement. Un tableau a un champ `len` qui te permet d'avoir sa taille, cette derniere est une constante et ne peut pas changer.
-
-Tu a aussi `[*]T`, mais c'est plus un pointeur vers plusieurs element ou on ne connais pas la taille total qu'un tableau, car oui, comparativement au C, Zig fait la distinction entre un pointeur vers un element et un pointeur vers plusieurs element, et le Slice rent cette distinction tres visible.
+Aussi, bien que l'on doive utiliser `p.*` pour déréférencer, *Zig* nous permet d'écrire simplement `p.valeur`, sans flèche (`->`) comme en *C++*.
 
 ---
 
-Un slice `[]T` est un pointeur plus une longeur, donc on sais ou il fini. Cela est le point central, car C est connus pour avoir eux plusieurs problemes avec ces champs de textes, car il sont null-terminated, si un client ne met pas un `\0` a la fin de son texte, cela pouvais creer des problemes tres grave. Zig contourne ce probleme, en envoyant a la fois le pointeur ET la taille, donc le programme peut savoir d'arreter de lire la liste de charactere avant d'atteindre le `\0`. Un fait important est que le slice n'est pas le proprietaire de la memoire, seulement une vue a l'interieur. Si le vrai proprietaire de la memoire decide de la liberer, la slice deviens invalide.
+Un tableau est très similaire à celui de *C++*. La syntaxe du type est `[N]T`, où `N` est connu à la compilation. `[3]u8` et `[4]u8` sont donc considérés comme des types différents. Pour l'initialiser, tu peux aussi écrire `[_]u8{1, 2, 3}` pour laisser le compilateur compter le nombre d'éléments. Un tableau est considéré comme une seule valeur, donc le passer copie chaque élément. Un tableau en *Zig* ne devient donc jamais un pointeur silencieusement, comme cela peut arriver en *C++*; si tu veux un pointeur vers un tableau, tu dois écrire `*[N]T` explicitement. Un tableau a un champ `len` qui te donne sa taille; celle-ci est une constante et ne peut pas changer.
 
-Creer un slice est assez simple, tu prend un tableau ou pointeur et tu dit : `var s = ptr[start..len]`, ou si tu souhaite qui se rendre a la fin : `var s = ptr[start..]`.
+Il existe aussi `[*]T`, mais c'est plus un pointeur vers plusieurs éléments, dont on ne connaît pas la taille totale, qu'un tableau. En effet, contrairement à *C*, *Zig* fait la distinction entre un pointeur vers un élément et un pointeur vers plusieurs éléments, et la slice rend cette distinction très visible.
 
-Similairement au opperateur mathematique, la securiter d'un Slice depend de l'optimisation choisi a la compilation. Dans une compilation en mode secure (Debug et ReleaseSafe), tout acces a un slice est bound-checked, donc un index qui est hors du split est detecter et le programme plante, autrement, c'est un comportement indéfini.
+---
 
-Dans la section Hello, World, on avait vue une variable string, il est temps de l'expliquer; Comparativement au C++, ou l'on a `std::string`, ou C qui a `const char *`, Zig n'a pas de conceptualization pour les charactere. Le texte en Zig est donc un tableau ou un slice. En general, les `string litteral`, donc le texte ecrit dans le code et connus a la compilation, son stocker comme des `*const [N:0]u8` et est utiliser en tant que `[]const u8`. le `:0` veux simplement dire qu'il y a un element de plus que N, qui est un null-terminator (`\0`).
+Une slice `[]T` est un pointeur plus une longueur, donc on sait où elle finit. C'est le point central, car *C* est connu pour avoir eu plusieurs problèmes avec ses chaînes de caractères, qui sont terminées par un `\0` (null-terminated). Si un client ne met pas de `\0` à la fin de son texte, cela peut créer des problèmes très graves. *Zig* contourne ce problème en envoyant à la fois le pointeur et la taille, donc le programme sait où arrêter de lire sans dépendre d'un `\0`. Un fait important est qu'une slice n'est pas propriétaire de la mémoire : elle n'est qu'une vue à l'intérieur. Si le vrai propriétaire de la mémoire décide de la libérer, la slice devient invalide.
 
-Tu peut utiliser `for(slice) |elem|` pour passer a travers les elements d'un tableau ou d'une slice.
+Créer une slice est assez simple : tu prends un tableau ou un pointeur et tu écris `var s = ptr[debut..fin]`, ou `var s = ptr[debut..]` si tu souhaites aller jusqu'à la fin.
 
-#### Memoire et lifecycle
+Comme pour les opérateurs mathématiques, la sécurité d'une slice dépend de l'optimisation choisie à la compilation. Dans une compilation en mode sécuritaire (`Debug` et `ReleaseSafe`), tout accès à une slice est vérifié ("bounds-checked"). Un index hors des limites est donc détecté et le programme plante. Autrement, c'est un comportement indéfini.
 
-La, on va commencer a vraiment utiliser la librairie standard de Zig, et bien que l'on va en voir un bout important, je vous conseille d'explorer `zig std` pour vous familiarizer avec Zig et voir tout ce qui offre.
+Dans la section "Hello, World", nous avons vu une variable de type chaîne de caractères; il est temps de l'expliquer. Contrairement à *C++*, où l'on a `std::string`, ou à *C*, qui a `const char *`, *Zig* n'a pas de type dédié aux caractères. Le texte en *Zig* est donc un tableau ou une slice. En général, les littéraux de chaîne, donc le texte écrit dans le code et connu à la compilation, sont stockés comme des `*const [N:0]u8` et utilisés en tant que `[]const u8`. Le `:0` veut simplement dire qu'il y a un élément de plus que `N`, qui est un terminateur nul (`\0`).
 
-Zig, contrairement a d'autre language qui effectue de la gestion de memoire automatiquement, laisse toute cette responsabilite au programmeur. Cela ne veux pas dire que le language ne t'aide aucunement, bien au contraire, Zig a fait des efforts considerable pour rentre la gestion de memoire facile et intuitive. Par example, au lieu d'avoir un allocateur global avec `new` ou `malloc`, quand une fonction en zig a besoin d'allouer de la memoire, on passe generalement un allocateur en argument. Cette convention a pour but que le programmeur sache quel fonction alloque vraiment de la memoire, et de rendre explicite qui est responsable de liberer cette memoire a la fin.
+Tu peux utiliser `for (slice) |elem|` pour parcourir les éléments d'un tableau ou d'une slice.
 
-Un allocateur est une structure equiper de pointeur vers des fonctions qui permet de allouer et de liberer de la memoire. Zig en propose plusieurs dans sa bibliotheque standard, mais ont peut ausssi faire nos propres allocateur. Le choix de l'allocateur depend de nos besoins : certains sont concus pour le debogage tandis que d'autre pour la performances; il y a en a meme certains qui permettent de limiter les allocations a une zone de memoire predefinie.
+#### Mémoire et cycle de vie
 
-voici une liste d'allocateur que Zig offre par default:
-|Allocateur|Specialiter|
+Là, nous allons commencer à vraiment utiliser la bibliothèque standard de *Zig*. Bien que nous en verrons une partie importante, je te conseille d'explorer `zig std` pour te familiariser avec *Zig* et voir tout ce qu'il offre.
+
+Contrairement à d'autres langages qui gèrent la mémoire automatiquement, *Zig* laisse toute cette responsabilité au programmeur. Cela ne veut pas dire que le langage ne t'aide aucunement, bien au contraire : *Zig* a fait des efforts considérables pour rendre la gestion de la mémoire facile et intuitive. Par exemple, au lieu d'avoir un allocateur global avec `new` ou `malloc`, quand une fonction en *Zig* a besoin d'allouer de la mémoire, on lui passe généralement un allocateur en argument. Cette convention a pour but que le programmeur sache quelle fonction alloue vraiment de la mémoire, et de rendre explicite qui est responsable de la libérer à la fin.
+
+Un allocateur est une structure équipée de pointeurs vers des fonctions qui permettent d'allouer et de libérer de la mémoire. *Zig* en propose plusieurs dans sa bibliothèque standard, mais nous pouvons aussi faire nos propres allocateurs. Le choix de l'allocateur dépend de nos besoins : certains sont conçus pour le débogage, d'autres pour la performance, et il y en a même qui permettent de limiter les allocations à une zone de mémoire prédéfinie.
+
+Voici une liste des allocateurs que *Zig* offre par défaut :
+
+|Allocateur|Spécialité|
 |:-|:-|
-|`std.heap.page_allocator`|Demande une page de memoire directement a l'os. Thread-Safe|
-|`std.heap.smp_allocator`|Allocateur designer pour ReleaseFast. Thread-Safe|
-|`std.heap.c_allocator`|wrapper dessus l'allocateur de la bibliotheque standard de C (necessite de lier libc)|
-|`std.heap.wasm_allocator`|Petit allocator rapide, designer pour le WebAssembly|
-|`std.heap.FixedBufferAllocator`|Allocateur sur une region de memoire que tu lui donne seulement|
-|`std.testing.allocator`|Utiliser durant les tests pour verifier si toutes la memoire a ete correctement librer|
+|`std.heap.page_allocator`|Demande une page de mémoire directement au système d'exploitation (thread-safe)|
+|`std.heap.smp_allocator`|Allocateur conçu pour `ReleaseFast` (thread-safe)|
+|`std.heap.c_allocator`|Enveloppe ("wrapper") de l'allocateur de la bibliothèque standard de *C* (nécessite de lier `libc`)|
+|`std.heap.wasm_allocator`|Petit allocateur rapide, conçu pour WebAssembly|
+|`std.heap.FixedBufferAllocator`|Allocateur sur une région de mémoire que tu lui donnes seulement|
+|`std.testing.allocator`|Utilisé durant les tests pour vérifier que toute la mémoire a été correctement libérée|
 
-Tu a aussi des wrapper comme `std.heap.SafeAllocator` qui te permet de choisir un allocateur de ton choix et de lui rajouter de la securiter, dont un rapport complet de toutes les leaks de memoires detectable entre-autre.
+Tu as aussi des enveloppes ("wrappers") comme `std.heap.SafeAllocator`, qui te permettent de choisir un allocateur et de lui rajouter de la sécurité, dont un rapport complet de toutes les fuites de mémoire détectables, entre autres.
 
-Zig offre aussi les mots cles `errdefer` et `defer`. `errdefer` execute le code situer juste apres lui avant de quitter son contexte si il retourne avec un erreur, tandis que `defer` l'execute avant de quitter son contexte, que ce soit avec un erreur ou normalement. Ces deux sont vraimant pratique, par example ils permettrent de librer un allocation de memoire si une autre partie d'une fonction a echouer sans devoir faire de complexes state-machines, reduisant ainsi le risque de faire des fuites de memoires.
+*Zig* offre aussi les mots-clés `errdefer` et `defer`. `errdefer` exécute le code qui le suit juste avant de quitter son contexte, seulement si celui-ci retourne une erreur, tandis que `defer` l'exécute avant de quitter son contexte, que ce soit avec une erreur ou normalement. Ces deux mots-clés sont vraiment pratiques : par exemple, ils permettent de libérer une allocation de mémoire si une autre partie d'une fonction échoue, sans devoir faire de complexes machines à états, ce qui réduit le risque de fuites de mémoire.
 
 ```zig
 const std = @import("std");
 
 fn creerTableau(allocator: std.mem.Allocator) ![]u32 {
-    // Allocate memory for 5 elements.
+    // Alloue la mémoire pour 5 éléments.
     const tableau = try allocator.alloc(u32, 5);
     errdefer allocator.free(tableau);
 
-    // Initialize the elements.
+    // Initialise les éléments.
     @memset(tableau, 0);
 
-    // Other operations could fail here.
+    // D'autres opérations pourraient échouer ici.
 
     return tableau;
 }
 
 pub fn main() !void {
-    // Reserve 1024 bytes on the stack.
+    // Réserve 1024 octets sur la pile.
     var buffer: [1024]u8 = undefined;
 
-    // Create an allocator using our buffer.
+    // Crée un allocateur à partir de notre tampon.
     var fixed_allocator = std.heap.FixedBufferAllocator.init(&buffer);
     const allocator = fixed_allocator.allocator();
 
-    // Allocate our array.
+    // Alloue notre tableau.
     const tableau = try creerTableau(allocator);
     defer allocator.free(tableau);
 
-    // Modify and display the array.
+    // Modifie et affiche le tableau.
     tableau[0] = 10;
     tableau[1] = 20;
     tableau[2] = 30;
 
-    std.debug.print("Tableau: {any}\n", .{tableau});
+    std.debug.print("Tableau : {any}\n", .{tableau});
 }
 ```
 
 #### Erreurs
 
-Les erreurs en Zig ne sont pas des exceptions comme en C++, mais en fait des valeurs retourner par la fonctions. C++, n'importe quel fonction peut lever une erreur, et rien dans sa signature de l'indique, tandis que dans zig, tu le vois dans le type de retour, avec le signe `!`, ce qui contribue a la bonne gestion d'erreur car tu ne peut pas les oublier par accident.
+En *Zig*, les erreurs ne sont pas des exceptions comme en *C++*, mais bien des valeurs retournées par la fonction. En *C++*, n'importe quelle fonction peut lever une erreur sans que rien dans sa signature l'indique; en *Zig*, tu le vois dans le type de retour, avec le signe `!`. Cela contribue à une bonne gestion des erreurs, car tu ne peux pas les oublier par accident.
 
-Il y a plusieurs pieces importantes a ce systeme par contre. `const MathErreur = error{ DivisionParZero }` cree un groupe d'erreur avec l'erreur `DivisionParZero` dedans. Tu peut preciser les possible erreurs retourner par une fonction, avec `fn doSomething() MathError!u32` et `fn doSomething() error{DivisionParZero}!u32` ou tu peut laisser le compilateur generer le groupe lui-meme sans le presizer toi-meme `fn doSomething() !u32`.
+Ce système comporte plusieurs pièces importantes, par contre. `const ErreurMath = error{ DivisionParZero };` crée un groupe d'erreurs contenant l'erreur `DivisionParZero`. Tu peux préciser les erreurs possibles retournées par une fonction, avec `fn faireQuelqueChose() ErreurMath!u32` ou `fn faireQuelqueChose() error{DivisionParZero}!u32`, ou tu peux laisser le compilateur générer le groupe lui-même, sans le préciser, avec `fn faireQuelqueChose() !u32`.
 
-Dans une fonction, tu peut retourner une erreur en utilisant `return error.DivisionParZero` ou `return MathError.DivisionParZero`, les deux compiles.
+Dans une fonction, tu peux retourner une erreur avec `return error.DivisionParZero` ou `return ErreurMath.DivisionParZero`. Les deux compilent.
 
-Pour gerer une fonction qui retourne un erreur, tu a plusieurs choix:
-- Utiliser `try doSomething()` retourne l'erreur directement (propagation de l'erruer).
-- Utiliser `doSomething() catch 0;` pour mettre une valeur par default. Les optionnaux comme `?u32` on `orelse` comme equivalent.
-- Plusieurs valeurs dependament de l'erreur `doSomething() catch |e| switch(e) { error.DivisionParZero => 99, }`.
-- Utiliser un if pour gerer manuellement les deux situation `if(doSomething()) |v| {...} else |e| { std.debug.print("{s}", .{@errorName(e);}) }`.
+Pour gérer une fonction qui retourne une erreur, tu as plusieurs choix :
 
-En mode Debug, si une erreur se fait retourner dans le main, le programme vas afficher le chemain de `return` que l'erreur a passer avant d'arrive au main, permettant de debugger le code plus facilement. pour que cela marche evidement, il faut que la fonction main retourne un erreur, sous la forme d'un `!void`.
+- Utiliser `try faireQuelqueChose()` retourne l'erreur directement (propagation de l'erreur).
+- Utiliser `faireQuelqueChose() catch 0;` pour mettre une valeur par défaut. Les optionnels comme `?u32` ont `orelse` comme équivalent.
+- Choisir une valeur selon l'erreur : `faireQuelqueChose() catch |e| switch (e) { error.DivisionParZero => 99, }`.
+- Utiliser un `if` pour gérer manuellement les deux situations : `if (faireQuelqueChose()) |v| {...} else |e| { std.debug.print("{s}", .{@errorName(e)}); }`.
 
-Ce systeme est bien efficace, mais il a une limitation majeur comparativement a d'autre language comme rust avec ces `Result`, l'erreur ne peut pas apporter des donner. Un erreur comme `error.NotFound` ne peut pas apporter avec lui le chemain vers le fichier qu'il n'a pas trouver. Tu doit toi-meme transferer ces donnees si tu en a de besoin. En echange, toute erreur est exhaustif, et le compilateur te force a generer tout les cas dans un switch case, donc ajouter un erreur dans la fonction est detecter a la compilation et evite donc qu'une erreur ce fasse oublier par accident.
+En mode `Debug`, si une erreur est retournée dans `main`, le programme affiche le chemin de `return` que l'erreur a parcouru avant d'arriver à `main`, ce qui permet de déboguer le code plus facilement. Pour que cela fonctionne, évidemment, la fonction `main` doit pouvoir retourner une erreur, sous la forme `!void`.
+
+Ce système est très efficace, mais il a une limitation majeure comparativement à d'autres langages comme *Rust* avec ses `Result` : l'erreur ne peut pas transporter de données. Une erreur comme `error.NotFound` ne peut pas porter avec elle le chemin du fichier qu'elle n'a pas trouvé. Tu dois transférer toi-même ces données si tu en as besoin. En échange, toute erreur est exhaustive, et le compilateur te force à couvrir tous les cas dans un `switch`. Ajouter une erreur dans une fonction est donc détecté à la compilation, ce qui évite qu'une erreur soit oubliée par accident.
 
 ```zig
 const std = @import("std");
@@ -486,11 +499,11 @@ pub fn main() void {
 }
 ```
 
-## Comptime, Generique et interaction avec le C
+## Comptime, génériques et interaction avec *C*
 
-#### Comptime et generique
+#### Comptime et génériques
 
-Le mot-cle `comptime` veut dire "doit etre connu pendant la compilation". Un type est une valeur comme une autre, donc une fonction peut en recevoir et en retourner. C'est ce qui remplace les `template` de C++ et les macros de C, sans syntaxe speciale.
+Le mot-clé `comptime` veut dire "doit être connu pendant la compilation". Un type est une valeur comme une autre, donc une fonction peut en recevoir et en retourner. C'est ce qui remplace les `template` de *C++* et les macros de *C*, sans syntaxe spéciale.
 
 ```zig
 fn maximum(comptime T: type, a: T, b: T) T {
@@ -498,14 +511,14 @@ fn maximum(comptime T: type, a: T, b: T) T {
 }
 ```
 
-Le premier parametre est un type, et les deux autres l'utilisent. Le compilateur genere une version de la fonction pour chaque `T`. Si `T` ne supporte pas `>`, c'est une erreur de compilation.
+Le premier paramètre est un type, et les deux autres l'utilisent. Le compilateur génère une version de la fonction pour chaque `T`. Si `T` ne supporte pas `>`, c'est une erreur de compilation.
 
-On peut aussi retourner un type :
+Une fonction peut aussi retourner un type :
 
 ```zig
 fn Pile(comptime T: type, comptime capacite: usize) type {
     return struct {
-        const Self = @This(); // le type de la structure en cours de definition
+        const Self = @This(); // le type de la structure en cours de définition
 
         donnees: [capacite]T = undefined,
         taille: usize = 0,
@@ -527,7 +540,7 @@ fn Pile(comptime T: type, comptime capacite: usize) type {
 const PileDeInt = Pile(i32, 10);
 ```
 
-`PileDeInt` est une structure avec un tableau de 10 `i32` et deux fonctions ecrites pour ce type. Elle porte un nom en PascalCase, comme tout type.
+`PileDeInt` est une structure avec un tableau de 10 `i32` et deux fonctions écrites pour ce type. Elle porte un nom en `PascalCase`, comme tout type.
 
 Enfin, `@typeInfo` permet d'analyser un type pendant la compilation :
 
@@ -549,15 +562,15 @@ fn afficherChamps(valeur: anytype) void {
 }
 ```
 
-`anytype` accepte n'importe quel type. Le `inline for` deroule la boucle a la compilation, parce que la liste des champs n'existe qu'a ce moment-la.
+`anytype` accepte n'importe quel type. Le `inline for` déroule la boucle à la compilation, parce que la liste des champs n'existe qu'à ce moment-là.
 
 Ce sujet est vaste, alors voici [un lien](https://learningzig.org/lessons/19-generics-and-anytype) pour aller plus loin.
 
-#### Interaction avec C
+#### Interaction avec *C*
 
-Dans les anciennes versions de Zig, on avait les fonctions `@cImport` et `@cInclude`, et plusieurs tutoriels en ligne les utilisent encore. Fais bien attention, car ces deux fonctions ont ete retirees dans la version 0.17, et les options du `build.zig` comme `std.Build.Step.TranslateC` sont maintenant obsoletes.
+Dans les anciennes versions de *Zig*, il y avait les fonctions `@cImport` et `@cInclude`, et plusieurs tutoriels en ligne les utilisent encore. Fais bien attention, car ces deux fonctions ont été retirées dans la version 0.17, et les options du `build.zig` comme `std.Build.Step.TranslateC` sont maintenant obsolètes.
 
-Pour importer du C, on utilise maintenant la commande `zig translate-c`. Elle prend du code C et le traduit en Zig, mais elle affiche le resultat dans le terminal. Il faut donc rediriger la sortie standard (stdout) dans un fichier, que l'on peut ensuite importer comme n'importe quel fichier Zig :
+Pour importer du *C*, nous utilisons maintenant la commande `zig translate-c`. Elle prend du code *C* et le traduit en *Zig*, mais elle affiche le résultat dans le terminal. Il faut donc rediriger la sortie standard (`stdout`) dans un fichier, que tu peux ensuite importer comme n'importe quel fichier *Zig* :
 
 ```bash
 zig translate-c header.h > header.zig
@@ -567,49 +580,51 @@ zig translate-c header.h > header.zig
 const c = @import("header.zig");
 ```
 
-Comme le fichier traduit ne fait que declarer les fonctions, il faut aussi lier la librairie C au moment de l'execution, par exemple avec `zig run main.zig -lc`.
+Comme le fichier traduit ne fait que déclarer les fonctions, il faut aussi lier la bibliothèque *C* au moment de l'exécution, par exemple avec `zig run main.zig -lc`.
 
-Il y a aussi quelques options que tu peux ajouter a la commande :
+Il y a aussi quelques options que tu peux ajouter à la commande :
 
 |Option|Exemple|Description|
 |:-|:-|:-|
-|-I|-I./include|Ajoute un chemin dans lequel ton fichier C pourrait avoir besoin d'un `#include`|
-|-D|-DDEBUG=1|Ajoute la definition `DEBUG` avec une valeur de 1|
-|-cflags ... --|-cflags -fshort-enums --|Passe des arguments au compilateur C|
-|-target|-target x86_64-macos-gnu|Traduit pour une plateforme specifique|
+|`-I`|`-I./include`|Ajoute un chemin dans lequel ton fichier *C* pourrait avoir besoin d'un `#include`|
+|`-D`|`-DDEBUG=1`|Ajoute la définition `DEBUG` avec une valeur de 1|
+|`-cflags ... --`|`-cflags -fshort-enums --`|Passe des arguments au compilateur *C*|
+|`-target`|`-target x86_64-macos-gnu`|Traduit pour une plateforme spécifique|
 
-Tu peux aussi ecrire toi-meme la declaration, avec le mot-cle `extern "c"`, pour dire que la fonction vient d'une source externe (cet exemple doit etre execute avec `zig run main.zig -lc`) :
+Tu peux aussi écrire toi-même la déclaration, avec le mot-clé `extern "c"`, pour dire que la fonction vient d'une source externe (cet exemple doit être exécuté avec `zig run main.zig -lc`) :
 
 ```zig
 extern "c" fn puts(s: [*:0]const u8) c_int;
 
 pub fn main() void {
-    _ = puts("Salut depuis le C");
+    _ = puts("Salut depuis C");
 }
 ```
 
-Dans l'autre sens, rendre ton code Zig utilisable depuis C est assez simple. Le mot-cle `export` rend une fonction atteignable a partir de C. Il faut ensuite compiler le projet en tant que librairie, avec `zig build-lib mathtest.zig` (statique) ou avec l'option `-dynamic` (partagee).
+Dans l'autre sens, rendre ton code *Zig* utilisable depuis *C* est assez simple. Le mot-clé `export` rend une fonction atteignable à partir de *C*. Il faut ensuite compiler le projet en tant que bibliothèque, avec `zig build-lib mathtest.zig` (statique) ou avec l'option `-dynamic` (dynamique).
 
 ```zig
 export fn add(a: c_int, b: c_int) c_int { return a + b; }
 ```
 
-Dans les deux directions, Zig essaie de rendre l'interaction la plus agreable possible, en offrant des types specifiques comme `c_int`, `c_uint`, `c_long`, `c_char` et autres.
+Dans les deux directions, *Zig* essaie de rendre l'interaction la plus agréable possible, en offrant des types spécifiques comme `c_int`, `c_uint`, `c_long`, `c_char` et autres.
 
 ## Conclusion
 
-Nous avons fait une exploration plutot profonde de la syntaxe de Zig, ainsi que de certaines fonctionnalites plus avancees. Les fichiers de projet comme `build.zig` et une grande partie de la librairie standard sont hors de la portee de ces notes, donc nous te recommandons de continuer a te renseigner et a approfondir tes connaissances.
+Nous avons fait une exploration plutôt profonde de la syntaxe de *Zig*, ainsi que de certaines fonctionnalités plus avancées. Les fichiers de projet comme `build.zig` et une grande partie de la bibliothèque standard sont hors de la portée de ces notes, donc je te recommande de continuer à te renseigner et à approfondir tes connaissances.
 
-Merci d'avoir lu jusqu'a la fin.
+Merci d'avoir lu jusqu'à la fin.
 
 **Bibliographie**
+
 - https://izrino.github.io/zig-docs/en/0.17.0/
 - https://ziglang.org/documentation/0.17.0/
 - https://ziglang.org/learn/overview/
 - https://assets.theregister.com/2026/05/28/202616/
 - https://en.wikipedia.org/wiki/Zig_(programming_language)
 
-**YouTube a voir**
+**Vidéos YouTube à voir**
+
 - https://www.youtube.com/watch?v=kxT8-C1vmd4
 - https://www.youtube.com/watch?v=dYGSPyp41vY
 - https://www.youtube.com/watch?v=pnnx1bkFXng
