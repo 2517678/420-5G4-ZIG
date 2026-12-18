@@ -572,4 +572,24 @@ Cette source ne m'est pas accessible.
 
 ## 5. Source pivot
 
-La ressource primaire auquel le LLM a fait référence pour l'information qu'il a fait part est la documentation officiel de Zig: https://ziglang.org/documentation/master/index.html, ...
+La ressource primaire auquel le LLM a fait référence pour l'information qu'il a fait part est la documentation officiel de Zig: https://ziglang.org/documentation/master/index.html, les phrases et definition ne sont pas directement recopier, mais plutôt traduite puis recontextualisé de manière simple comme demandé dans le prompt initiale.
+
+## 6. Sources retenues pour les notes de cours
+
+Pour écrire la section théorique de nos notes de cours, nous avons sélectionné, principalement, la documentation officiel de zig, comme le LLM l'avait fait. Cette ressource est mise à jour régulièrement et est créée par les développeurs dérrière zig, elle est donc la meilleur ressource possible en ce qui est de l'information sur la programmation dans ce langage. Pour la section au départ de nos notes de cours sur l'origine et l'histoire de Zig, nous avons fait l'utilisation directe des sources que LLM a utilisé dans cette section de sa réponse, c'est-a-dire: le blog officiel d'Andrew Kelley (le créateur de Zig) et l'article de TheRegister reportant sur une interview avec Andrew. Nous avons utiliser ces articles, puisqu'ils semblaient être les plus en vue du fait que l'information qu'ils contiennent viens directement du créateur du langage de programmation. 
+
+## 7. Ressources Youtube
+
+Le langage n'a pas de chaine Youtube officiel pour discuter de l'état du langage, mais je recommande ces deux chaines qui font des vidéos d'analyse sur les changements à chaque nouvelles version de Zig.
+
+https://www.youtube.com/@pokelego_dev
+
+https://www.youtube.com/watch?v=fhO3Bru6hYI
+
+https://www.youtube.com/@CodeWithCypert
+
+https://www.youtube.com/watch?v=yWZxuZoH3j0
+
+> [!info] Info
+> La chaine de pokelego_dev porte un beaucoup plus centraliser sur Zig hors d'un simple survol des nouvelles versions, alors que CodeWithCypert ne se concentre pas entièrement sur ce
+> langage dans ces vidéos.
